@@ -65,7 +65,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p patches/inspected
-          if [ ! -f patches/inspected/SpecterModel.java ]; then
+          if [ ! -f patches/inspected/SpecterRenderState.java ]; then
             find mod/src -name 'SpecterModel.java' -o -name 'SpecterRenderer.java' -o -name 'SpecterModelLayers.java' | sort
             MODEL="$(find mod/src -name 'SpecterModel.java' | head -n 1)"
             RENDERER="$(find mod/src -name 'SpecterRenderer.java' | head -n 1)"
