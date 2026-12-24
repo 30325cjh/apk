@@ -26,9 +26,13 @@ jobs:
         with:
           gradle-version: '9.9.0'
 
-      - name: Extract Fabric project
+      - name: Reassemble and verify source archive
+        shell: bash
         run: |
           mkdir -p mod
+          head -c 4000 modsrc/lastclass-02.b64 > /tmp/lastclass-02.b64
+          cat modsrc/lastclass-00.b64 modsrc/lastclass-01.b64 /tmp/lastclass-02.b64 modsrc/lastclass-03.b64 | base64 --decode > LastClass_Fabric_26.4_Source.tar.xz
+          xz --test LastClass_Fabric_26.4_Source.tar.xz
           tar -xJf LastClass_Fabric_26.4_Source.tar.xz -C mod
 
       - name: Build mod
