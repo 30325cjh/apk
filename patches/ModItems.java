@@ -2,6 +2,8 @@ package kr.lastclass;
 
 import kr.lastclass.item.AttendanceBookItem;
 import kr.lastclass.item.MemoryClueItem;
+import kr.lastclass.item.MemoryLensItem;
+import kr.lastclass.item.FlashlightItem;
 import kr.lastclass.item.SchoolMapItem;
 import kr.lastclass.item.StoryKeyringItem;
 import kr.lastclass.story.StoryProgress;
@@ -20,6 +22,13 @@ public final class ModItems {
             AttendanceBookItem::new, new Item.Properties().stacksTo(1));
     public static final Item SCHOOL_MAP = register("school_map",
             SchoolMapItem::new, new Item.Properties().stacksTo(1));
+
+    public static final Item FLASHLIGHT = register("flashlight", FlashlightItem::new,
+            new Item.Properties().stacksTo(1));
+    public static final Item CRACKED_GLASSES = register("cracked_glasses", MemoryLensItem::new,
+            new Item.Properties().stacksTo(1));
+    public static final Item LIGHTER = register("lighter", MemoryLensItem::new,
+            new Item.Properties().stacksTo(1));
 
     public static final Item CLASS_PHOTO = register("class_photo", props -> new MemoryClueItem(props,
             "젖은 손수건. 모서리에 404라는 숫자가 실로 수놓아져 있다.",
@@ -67,6 +76,9 @@ public final class ModItems {
                     .displayItems((parameters, output) -> {
                         output.accept(OLD_ATTENDANCE_BOOK);
                         output.accept(SCHOOL_MAP);
+                        output.accept(FLASHLIGHT);
+                        output.accept(CRACKED_GLASSES);
+                        output.accept(LIGHTER);
                         output.accept(CLASS_PHOTO);
                         output.accept(TEACHER_NOTE);
                         output.accept(FIRE_REPORT);
