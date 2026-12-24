@@ -175,7 +175,7 @@ public final class GeminiClient {
     private static String extractJson(String text) throws Exception {
         String value = text.trim();
         if (value.startsWith("```")) {
-            int firstLine = value.indexOf('\\n');
+            int firstLine = value.indexOf((char) 10);
             if (firstLine >= 0) value = value.substring(firstLine + 1);
             int closing = value.lastIndexOf("```");
             if (closing >= 0) value = value.substring(0, closing);
