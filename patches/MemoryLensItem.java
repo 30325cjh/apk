@@ -16,7 +16,7 @@ public final class MemoryLensItem extends Item {
     public InteractionResult use(Level level, Player user, InteractionHand hand) {
         if (!level.isClientSide() && level instanceof ServerLevel server) {
             StoryProgress.toggleMemoryLayer(user, server);
-            user.getCooldowns().addCooldown(this, 20);
+            user.getCooldowns().addCooldown(user.getItemInHand(hand), 20);
         }
         return InteractionResult.SUCCESS;
     }
