@@ -303,6 +303,10 @@ simple_relic("teacher_note", (117, 87, 61), (195, 151, 94))
 simple_relic("fire_report", (108, 102, 94), (193, 151, 63))
 simple_relic("bell_fragment", (105, 77, 42), (191, 145, 68))
 simple_relic("old_keyring", (111, 112, 113), (201, 166, 85))
+simple_relic("student_diary", (91, 54, 39), (173, 130, 78))
+simple_relic("voice_cassette", (46, 48, 50), (172, 65, 48))
+simple_relic("reply_letter", (192, 178, 145), (115, 80, 54))
+simple_relic("last_photo", (77, 82, 89), (192, 165, 109))
 
 # Student uniform atlas for the ending reveal.
 student = [[(22, 22, 25) for _ in range(64)] for _ in range(64)]
