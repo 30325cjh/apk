@@ -263,7 +263,7 @@ jobs:
               assert len(model.get("elements", [])) >= 2, f"{name} is not a multi-part model"
           assert (assets / "textures" / "entity" / "ash_chaser.png").exists()
           assert (assets / "textures" / "entity" / "student_echo.png").exists()
-          for name in ["flashlight","cracked_glasses","lighter","teacher_note","fire_report","bell_fragment","old_keyring"]:
+          for name in ["flashlight","cracked_glasses","lighter","teacher_note","fire_report","bell_fragment","old_keyring","student_diary","voice_cassette","reply_letter","last_photo"]:
               assert (assets / "textures" / "item" / f"{name}.png").exists()
           print("Custom structures, multipart models, story items and ash-chaser skin validated.")
           PY
