@@ -2,7 +2,7 @@ name: Build Last Class Fabric Mod
 
 on:
   push:
-    branches: [main, horror-overhaul-404]
+    branches: [main, horror-overhaul-404, complete-memory-layer]
   workflow_dispatch:
 
 permissions:
