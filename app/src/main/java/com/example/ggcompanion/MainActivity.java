@@ -1,70 +1,62 @@
 package com.example.ggcompanion;
 
 import android.app.Activity;
-import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.pm.ResolveInfo;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Environment;
-import android.Manifest;
-import android.content.pm.PackageManager;
-import android.provider.MediaStore;
-import android.content.ContentValues;
 import android.provider.Settings;
 import android.view.Gravity;
-import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import java.io.OutputStream;
-import java.nio.charset.StandardCharsets;
-import java.util.List;
-import java.util.UUID;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
     private static final String PREFS = "gemini_gg_preferences";
-    private static final int REQ_STORAGE = 774;
+
     private EditText apiKeyField;
     private SharedPreferences prefs;
+    private final ExecutorService tester = Executors.newSingleThreadExecutor();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
-        ensureBridgeToken();
         buildUi();
     }
 
-    private void ensureBridgeToken() {
-        if (prefs.getString("bridge_token", "").isEmpty()) {
-            prefs.edit().putString("bridge_token", UUID.randomUUID().toString().replace("-", "")).apply();
-        }
-    }
-
     private void buildUi() {
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(20), dp(24), dp(20), dp(24));
         root.setBackgroundColor(Color.rgb(15, 21, 35));
+        scroll.addView(root);
 
         TextView title = new TextView(this);
-        title.setText("GG Gemini Companion");
+        title.setText("Gemini Floating Assistant");
         title.setTextColor(Color.WHITE);
-        title.setTextSize(25);
+        title.setTextSize(24);
         title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         root.addView(title);
 
         TextView subtitle = new TextView(this);
-        subtitle.setText("GameGuardian에 Gemini 채팅을 연결하는 오버레이");
+        subtitle.setText("화면 위에 떠 있는 Gemini 채팅 비서");
         subtitle.setTextColor(0xFF9EABC4);
         subtitle.setTextSize(13);
         LinearLayout.LayoutParams subLp = matchWrap();
@@ -93,15 +85,13 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams saveLp = matchWrap();
         saveLp.topMargin = dp(8);
         root.addView(save, saveLp);
-        save.setOnClickListener(v -> {
-            String key = apiKeyField.getText().toString().trim();
-            if (key.isEmpty()) {
-                toast("API 키를 입력해 줘.");
-                return;
-            }
-            prefs.edit().putString("gemini_api_key", key).apply();
-            toast("API 키를 이 에뮬레이터에 저장했어.");
-        });
+        save.setOnClickListener(v -> saveApiKey());
+
+        Button test = button("Gemini 연결 테스트");
+        LinearLayout.LayoutParams testLp = matchWrap();
+        testLp.topMargin = dp(8);
+        root.addView(test, testLp);
+        test.setOnClickListener(v -> testApi());
 
         Button start = button("화면 위 Gemini 아이콘 켜기");
         LinearLayout.LayoutParams startLp = matchWrap();
@@ -109,37 +99,25 @@ public class MainActivity extends Activity {
         root.addView(start, startLp);
         start.setOnClickListener(v -> startOverlay());
 
-        Button export = button("GameGuardian 연결 스크립트 내보내기");
-        LinearLayout.LayoutParams exportLp = matchWrap();
-        exportLp.topMargin = dp(8);
-        root.addView(export, exportLp);
-        export.setOnClickListener(v -> exportConnector());
-
-        Button open = button("GameGuardian 열기");
-        LinearLayout.LayoutParams openLp = matchWrap();
-        openLp.topMargin = dp(8);
-        root.addView(open, openLp);
-        open.setOnClickListener(v -> openGameGuardian());
-
         Button stop = button("화면 위 아이콘 끄기");
         LinearLayout.LayoutParams stopLp = matchWrap();
         stopLp.topMargin = dp(8);
         root.addView(stop, stopLp);
-        stop.setOnClickListener(v -> {
-            Intent intent = new Intent(this, OverlayService.class);
-            intent.setAction(OverlayService.ACTION_STOP);
-            startService(intent);
-        });
+        stop.setOnClickListener(v ->
+                stopService(new Intent(this, OverlayService.class)));
 
         TextView instructions = new TextView(this);
         instructions.setText(
-                "\n처음 한 번만 연결하면 돼.\n" +
-                "1. API 키를 저장하고 화면 위 Gemini 아이콘을 켜.\n" +
-                "2. 연결 스크립트를 내보내.\n" +
-                "3. GameGuardian → 검색 탭 → 메뉴 → Execute script에서 gg_gemini_bridge.lua를 실행해.\n" +
-                "4. 게임 화면 위 Gemini 아이콘을 눌러 숫자 검색을 요청해.\n" +
-                "5. GG가 검색 결과를 띄우면 네가 원하는 항목을 직접 수정해.\n\n" +
-                "주의: 이 버전은 정확한 숫자 검색과 검색 범위 좁히기를 지원해. Gemini가 게임 메모리를 직접 읽는 건 아니며, 검색 실행은 GG가 담당해. 자동 값 수정은 하지 않아."
+                "\n사용 방법\n" +
+                "1. Gemini API 키를 저장해.\n" +
+                "2. 'Gemini 연결 테스트'를 눌러 API 응답을 확인해.\n" +
+                "3. 화면 위 Gemini 아이콘을 켜.\n" +
+                "4. 다른 앱 위에 나타난 AI 아이콘을 눌러 대화해.\n\n" +
+                "연결 안정성\n" +
+                "• 기본 모델 응답이 지연되면 보조 모델로 자동 전환해.\n" +
+                "• 일시적인 서버 오류는 짧게 재시도해.\n" +
+                "• API 키 오류와 사용량 한도 오류는 구분해서 알려줘.\n\n" +
+                "이 버전은 일반 Gemini 채팅과 플로팅 창만 제공해."
         );
         instructions.setTextColor(0xFFB5C0D2);
         instructions.setTextSize(13);
@@ -147,12 +125,47 @@ public class MainActivity extends Activity {
         infoLp.topMargin = dp(18);
         root.addView(instructions, infoLp);
 
-        setContentView(root);
+        setContentView(scroll);
+    }
+
+    private void saveApiKey() {
+        String key = apiKeyField.getText().toString().trim();
+        if (key.isEmpty()) {
+            toast("API 키를 입력해 줘.");
+            return;
+        }
+        prefs.edit().putString("gemini_api_key", key).apply();
+        toast("Gemini API 키를 저장했어.");
+    }
+
+    private void testApi() {
+        String key = apiKeyField.getText().toString().trim();
+        if (key.isEmpty()) key = prefs.getString("gemini_api_key", "");
+        if (key.isEmpty()) {
+            toast("먼저 Gemini API 키를 입력하고 저장해 줘.");
+            return;
+        }
+
+        final String testKey = key;
+        prefs.edit().putString("gemini_api_key", testKey).apply();
+        toast("Gemini 연결을 테스트하고 있어.");
+        tester.execute(() -> {
+            try {
+                String reply = GeminiClient.generate(testKey, "Reply with exactly: Gemini 연결 성공");
+                runOnUiThread(() -> toast("Gemini 연결 성공: " + reply));
+            } catch (Exception e) {
+                String message = e.getMessage() == null ? "알 수 없는 오류" : e.getMessage();
+                runOnUiThread(() -> toast("연결 실패: " + message));
+            }
+        });
     }
 
     private void startOverlay() {
-        if (apiKeyField.getText().toString().trim().isEmpty() &&
-                prefs.getString("gemini_api_key", "").isEmpty()) {
+        String typedKey = apiKeyField.getText().toString().trim();
+        if (!typedKey.isEmpty()) {
+            prefs.edit().putString("gemini_api_key", typedKey).apply();
+        }
+        if (prefs.getString("gemini_api_key", "").isEmpty()) {
             toast("먼저 Gemini API 키를 저장해 줘.");
             return;
         }
@@ -160,94 +173,15 @@ public class MainActivity extends Activity {
             Intent permission = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                     Uri.parse("package:" + getPackageName()));
             startActivity(permission);
-            toast("다른 앱 위에 표시 권한을 허용한 뒤 이 화면에서 다시 눌러 줘.");
+            toast("다른 앱 위에 표시 권한을 허용한 뒤 다시 눌러 줘.");
             return;
         }
-        String typedKey = apiKeyField.getText().toString().trim();
-        if (!typedKey.isEmpty()) prefs.edit().putString("gemini_api_key", typedKey).apply();
+
         Intent intent = new Intent(this, OverlayService.class);
         intent.setAction(OverlayService.ACTION_START);
         if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent);
         else startService(intent);
         toast("Gemini 플로팅 아이콘을 켰어.");
-    }
-
-    private void exportConnector() {
-        if (Build.VERSION.SDK_INT <= 28 &&
-                checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, REQ_STORAGE);
-            return;
-        }
-        writeConnectorFile();
-    }
-
-    private void writeConnectorFile() {
-        String token = prefs.getString("bridge_token", "");
-        try {
-            java.io.InputStream in = getAssets().open("gg_gemini_bridge.lua");
-            java.io.ByteArrayOutputStream buffer = new java.io.ByteArrayOutputStream();
-            byte[] data = new byte[4096];
-            int n;
-            while ((n = in.read(data)) != -1) buffer.write(data, 0, n);
-            in.close();
-            String script = buffer.toString("UTF-8").replace("__BRIDGE_TOKEN__", token);
-            String fileName = "gg_gemini_bridge.lua";
-
-            if (Build.VERSION.SDK_INT >= 29) {
-                ContentValues values = new ContentValues();
-                values.put(MediaStore.Downloads.DISPLAY_NAME, fileName);
-                values.put(MediaStore.Downloads.MIME_TYPE, "text/plain");
-                values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/GeminiGG");
-                Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
-                if (uri == null) throw new Exception("Downloads 파일을 만들지 못했어.");
-                try (OutputStream output = getContentResolver().openOutputStream(uri)) {
-                    if (output == null) throw new Exception("파일을 열지 못했어.");
-                    output.write(script.getBytes(StandardCharsets.UTF_8));
-                }
-            } else {
-                java.io.File folder = new java.io.File(
-                        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "GeminiGG");
-                if (!folder.exists() && !folder.mkdirs()) throw new Exception("Downloads 폴더를 만들지 못했어.");
-                java.io.File file = new java.io.File(folder, fileName);
-                try (OutputStream output = new java.io.FileOutputStream(file)) {
-                    output.write(script.getBytes(StandardCharsets.UTF_8));
-                }
-            }
-            toast("Downloads/GeminiGG/gg_gemini_bridge.lua 저장 완료");
-        } catch (Exception e) {
-            toast("스크립트 저장 실패: " + e.getMessage());
-        }
-    }
-
-    @Override
-    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == REQ_STORAGE && grantResults.length > 0 &&
-                grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-            writeConnectorFile();
-        } else if (requestCode == REQ_STORAGE) {
-            toast("스크립트 파일을 저장하려면 저장 권한이 필요해.");
-        }
-    }
-
-    private void openGameGuardian() {
-        Intent launch = new Intent(Intent.ACTION_MAIN);
-        launch.addCategory(Intent.CATEGORY_LAUNCHER);
-        List<ResolveInfo> apps = getPackageManager().queryIntentActivities(launch, 0);
-        for (ResolveInfo info : apps) {
-            String label = String.valueOf(info.loadLabel(getPackageManager())).toLowerCase();
-            String pkg = info.activityInfo.packageName.toLowerCase();
-            if (label.contains("gameguardian") || pkg.contains("gameguardian")) {
-                Intent open = new Intent(Intent.ACTION_MAIN);
-                open.addCategory(Intent.CATEGORY_LAUNCHER);
-                open.setClassName(info.activityInfo.packageName, info.activityInfo.name);
-                try {
-                    startActivity(open);
-                    return;
-                } catch (Exception ignored) { }
-            }
-        }
-        toast("GameGuardian을 자동으로 찾지 못했어. LDPlayer에서 직접 실행해 줘.");
     }
 
     private TextView label(String text) {
@@ -260,20 +194,20 @@ public class MainActivity extends Activity {
     }
 
     private Button button(String text) {
-        Button b = new Button(this);
-        b.setText(text);
-        b.setAllCaps(false);
-        b.setTextColor(Color.WHITE);
-        b.setTextSize(14);
-        b.setBackground(round(0xFF2E5D91, 12));
-        return b;
+        Button button = new Button(this);
+        button.setText(text);
+        button.setAllCaps(false);
+        button.setTextColor(Color.WHITE);
+        button.setTextSize(14);
+        button.setBackground(round(0xFF2E5D91, 12));
+        return button;
     }
 
     private GradientDrawable round(int color, int radius) {
-        GradientDrawable d = new GradientDrawable();
-        d.setColor(color);
-        d.setCornerRadius(dp(radius));
-        return d;
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setColor(color);
+        drawable.setCornerRadius(dp(radius));
+        return drawable;
     }
 
     private LinearLayout.LayoutParams matchWrap() {
@@ -281,10 +215,16 @@ public class MainActivity extends Activity {
     }
 
     private int dp(float value) {
-        return (int)(value * getResources().getDisplayMetrics().density + 0.5f);
+        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
     }
 
     private void toast(String text) {
         Toast.makeText(this, text, Toast.LENGTH_LONG).show();
+    }
+
+    @Override
+    protected void onDestroy() {
+        tester.shutdownNow();
+        super.onDestroy();
     }
 }
