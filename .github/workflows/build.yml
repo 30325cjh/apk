@@ -49,13 +49,17 @@ jobs:
           mkdir -p mod/src/main/resources/data/lastclass/recipe
           cp patches/old_attendance_book.json mod/src/main/resources/data/lastclass/recipe/old_attendance_book.json
 
-      - name: Inspect extracted registration and interaction APIs
+      - name: Inspect extracted resources and block patterns
         shell: bash
         run: |
-          for file in mod/src/main/java/kr/lastclass/LastClass.java mod/src/main/java/kr/lastclass/ModItems.java mod/src/main/java/kr/lastclass/ModEntities.java mod/src/main/java/kr/lastclass/item/AttendanceBookItem.java mod/src/main/java/kr/lastclass/item/MemoryClueItem.java mod/src/main/java/kr/lastclass/item/StoryKeyringItem.java; do
-            echo "===== $file ====="
-            cat "$file"
+          echo "=== RESOURCE FILES ==="
+          find mod/src/main/resources -type f | sort
+          echo "=== MAIN RESOURCE JSON AND BUILD FILES ==="
+          for file in mod/build.gradle mod/settings.gradle mod/src/main/resources/fabric.mod.json; do
+            if [ -f "$file" ]; then echo "===== $file ====="; cat "$file"; fi
           done
+          echo "=== BLOCK-RELATED CODE ==="
+          grep -R -nE 'BlockBehaviour|new Block|BuiltInRegistries.BLOCK|CreativeModeTab|FabricItemGroup|onUse|useItemOn' mod/src/main/java || true
 
       - name: Match Fabric API version to Dawn client
         shell: bash
