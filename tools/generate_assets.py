@@ -15,11 +15,13 @@ for p in (TEX, MODELS, ITEMS, BLOCKSTATES, ROOT / "items", ROOT / "textures" / "
 
 def png(path, pixels):
     h, w = len(pixels), len(pixels[0])
+    channels = len(pixels[0][0])
+    color_type = 6 if channels == 4 else 2
     raw = b"".join(b"\0" + bytes(c for px in row for c in px) for row in pixels)
     def chunk(tag, data):
         return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xffffffff)
     data = b"\x89PNG\r\n\x1a\n"
-    data += chunk(b"IHDR", struct.pack(">2I5B", w, h, 8, 2, 0, 0, 0))
+    data += chunk(b"IHDR", struct.pack(">2I5B", w, h, 8, color_type, 0, 0, 0))
     data += chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
     path.write_bytes(data)
 
@@ -189,4 +191,108 @@ lang.update({
  "item.lastclass.last_photo":"녹아내린 학생증"
 })
 lang_path.write_text(json.dumps(lang,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-print("Generated original pixel textures, custom geometry models and ash-chaser skin.")
+
+# Compact transparent inventory icons for story tools and relics.
+ITEM_TEX = ROOT / "textures" / "item"
+ITEM_TEX.mkdir(parents=True, exist_ok=True)
+
+def icon_canvas():
+    return [[(0, 0, 0, 0) for _ in range(16)] for _ in range(16)]
+
+def put_icon(name, draw):
+    canvas = icon_canvas()
+    draw(canvas)
+    png(ITEM_TEX / f"{name}.png", canvas)
+    (ITEMS / f"{name}.json").write_text(json.dumps({
+        "parent": "minecraft:item/generated",
+        "textures": {"layer0": f"lastclass:item/{name}"}
+    }, indent=2), encoding="utf-8")
+    (ROOT / "items" / f"{name}.json").write_text(json.dumps({
+        "model": {"type": "minecraft:model", "model": f"lastclass:item/{name}"}
+    }, indent=2), encoding="utf-8")
+
+def flashlight_icon(p):
+    for y in range(4, 14):
+        for x in range(6, 10):
+            p[y][x] = (45, 48, 52, 255)
+    for x in range(5, 11):
+        p[4][x] = (130, 137, 142, 255)
+        p[13][x] = (22, 24, 28, 255)
+    for y in range(1, 4):
+        for x in range(5, 11):
+            p[y][x] = (202, 190, 130, 255)
+    p[2][7] = (255, 246, 184, 255)
+    for y in range(8, 12):
+        p[y][8] = (102, 108, 111, 255)
+
+def glasses_icon(p):
+    for x in range(2, 7):
+        p[6][x] = p[10][x] = (145, 153, 160, 255)
+        p[7][x] = p[9][x] = (145, 153, 160, 255)
+    for x in range(9, 14):
+        p[6][x] = p[10][x] = (145, 153, 160, 255)
+        p[7][x] = p[9][x] = (145, 153, 160, 255)
+    for x in (2, 6, 9, 13):
+        p[8][x] = (145, 153, 160, 255)
+    p[8][7] = p[8][8] = (145, 153, 160, 255)
+    for x, y in [(7,5),(8,6),(7,7),(8,8),(9,9),(8,10)]:
+        p[y][x] = (165, 45, 37, 255)
+
+def lighter_icon(p):
+    for y in range(5, 14):
+        for x in range(5, 11):
+            p[y][x] = (84, 91, 98, 255)
+    for x in range(5, 11):
+        p[5][x] = (178, 184, 188, 255)
+        p[13][x] = (36, 40, 43, 255)
+    for y in range(2, 5):
+        for x in range(7, 10):
+            p[y][x] = (164, 168, 171, 255)
+    p[1][8] = (245, 178, 50, 255)
+    p[2][7] = (232, 104, 32, 255)
+    p[2][8] = (255, 216, 77, 255)
+    p[3][8] = (248, 137, 42, 255)
+
+def simple_relic(name, base, accent):
+    def draw(p):
+        for y in range(3, 14):
+            for x in range(4, 12):
+                p[y][x] = (*base, 255)
+        for x in range(4, 12):
+            p[3][x] = (*accent, 255)
+            p[13][x] = (*accent, 255)
+    put_icon(name, draw)
+
+put_icon("flashlight", flashlight_icon)
+put_icon("cracked_glasses", glasses_icon)
+put_icon("lighter", lighter_icon)
+simple_relic("teacher_note", (117, 87, 61), (195, 151, 94))
+simple_relic("fire_report", (108, 102, 94), (193, 151, 63))
+simple_relic("bell_fragment", (105, 77, 42), (191, 145, 68))
+simple_relic("old_keyring", (111, 112, 113), (201, 166, 85))
+
+# Student uniform atlas for the ending reveal.
+student = [[(22, 22, 25) for _ in range(64)] for _ in range(64)]
+for y in range(8, 16):
+    for x in range(8, 16):
+        student[y][x] = (183, 151, 127) if y >= 11 else (31, 29, 31)
+for x in (10, 13):
+    student[12][x] = (25, 25, 28)
+student[14][11] = student[14][12] = (109, 66, 61)
+for y in range(20, 32):
+    for x in range(20, 28):
+        student[y][x] = (174, 177, 177)
+for y in range(20, 32):
+    student[y][23] = student[y][24] = (41, 64, 91)
+for y in range(32, 44):
+    for x in range(4, 8):
+        student[y][x] = (39, 44, 54)
+for y in range(32, 44):
+    for x in range(20, 24):
+        student[y][x] = (39, 44, 54)
+for y in range(20, 32):
+    for x in range(44, 48):
+        student[y][x] = (169, 173, 174) if y < 29 else (183, 151, 127)
+png(ROOT / "textures" / "entity" / "student_echo.png", student)
+
+print("Generated original pixel textures, custom geometry models, story tools and student echo skin.")
