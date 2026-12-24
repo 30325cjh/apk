@@ -41,6 +41,7 @@ jobs:
           cp patches/LastClass.java mod/src/main/java/kr/lastclass/LastClass.java
           cp patches/ModItems.java mod/src/main/java/kr/lastclass/ModItems.java
           cp patches/ModEntities.java mod/src/main/java/kr/lastclass/ModEntities.java
+          cp patches/ModSounds.java mod/src/main/java/kr/lastclass/ModSounds.java
           cp patches/ModBlocks.java mod/src/main/java/kr/lastclass/ModBlocks.java
           cp patches/StoryInteractions.java mod/src/main/java/kr/lastclass/StoryInteractions.java
           cp patches/StoryProgress.java mod/src/main/java/kr/lastclass/story/StoryProgress.java
@@ -144,6 +145,25 @@ jobs:
 
       - name: Generate original horror art assets
         run: python3 tools/generate_assets.py
+
+      - name: Generate original horror audio
+        shell: bash
+        run: |
+          python3 tools/generate_audio.py
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          for sound in ash_wind panic_heartbeat fire_crackle wrong_bell; do
+            ffmpeg -hide_banner -loglevel error -y -i "mod/src/main/resources/assets/lastclass/sounds/$sound.wav" -c:a libvorbis -q:a 4 "mod/src/main/resources/assets/lastclass/sounds/$sound.ogg"
+            rm "mod/src/main/resources/assets/lastclass/sounds/$sound.wav"
+          done
+          cat > mod/src/main/resources/assets/lastclass/sounds.json <<'JSON'
+          {
+            "ash_wind": {"sounds":[{"name":"lastclass:ash_wind","stream":true}],"subtitle":"subtitles.lastclass.ash_wind"},
+            "panic_heartbeat": {"sounds":[{"name":"lastclass:panic_heartbeat","stream":true}],"subtitle":"subtitles.lastclass.panic_heartbeat"},
+            "fire_crackle": {"sounds":[{"name":"lastclass:fire_crackle","stream":true}],"subtitle":"subtitles.lastclass.fire_crackle"},
+            "wrong_bell": {"sounds":[{"name":"lastclass:wrong_bell","stream":true}],"subtitle":"subtitles.lastclass.wrong_bell"}
+          }
+          JSON
 
       - name: Match Fabric API version to Dawn client
         shell: bash
