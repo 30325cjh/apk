@@ -27,7 +27,7 @@ public final class FlashlightItem extends Item {
                     user.getZ(), 7, 0.16D, 0.12D, 0.16D, 0.01D);
         }
         user.sendSystemMessage(Component.literal("§e손전등 §7— 희미한 빛이 12초 동안 시야를 밝힌다."));
-        user.getCooldowns().addCooldown(this, 180);
+        user.getCooldowns().addCooldown(user.getItemInHand(hand), 180);
         return InteractionResult.SUCCESS;
     }
 }
