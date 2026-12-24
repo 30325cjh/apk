@@ -1,6 +1,7 @@
 package kr.lastclass.story;
 
 import kr.lastclass.ModEntities;
+import kr.lastclass.ModSounds;
 import kr.lastclass.entity.EmptySeatEntity;
 import kr.lastclass.entity.HallwayChaserEntity;
 import kr.lastclass.world.PostBellBuilder;
@@ -154,8 +155,8 @@ public final class StoryProgress {
         }
         player.addTag(BELL_RUNG);
         PostBellBuilder.build(level, bellPos, player);
-        level.playSound(null, bellPos, SoundEvents.BELL_BLOCK, SoundSource.AMBIENT, 2.0F, 0.38F);
-        level.playSound(null, bellPos, SoundEvents.AMBIENT_CAVE, SoundSource.AMBIENT, 1.2F, 0.48F);
+        level.playSound(null, bellPos, ModSounds.WRONG_BELL, SoundSource.AMBIENT, 2.0F, 0.7F);
+        level.playSound(null, bellPos, ModSounds.ASH_WIND, SoundSource.AMBIENT, 1.0F, 0.72F);
         player.sendSystemMessage(Component.literal("§8━━━━━━━━ §f404호: 꺼지지 않는 종소리 §8━━━━━━━━"));
         player.sendSystemMessage(Component.literal("§7종이 울리자 학교 전체의 시계가 같은 시각에 멈췄다."));
         player.sendSystemMessage(Component.literal("§7방송: '아직 한 명이 출석하지 않았습니다. 2학년 3반, 마지막 학생.'"));
@@ -192,7 +193,8 @@ public final class StoryProgress {
                 server.addFreshEntity(chaser);
             }
         }
-        level.playSound(null, player.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 1.8F, 0.25F);
+        level.playSound(null, player.blockPosition(), ModSounds.PANIC_HEARTBEAT, SoundSource.HOSTILE, 1.5F, 1.0F);
+        level.playSound(null, player.blockPosition(), ModSounds.FIRE_CRACKLE, SoundSource.AMBIENT, 1.0F, 0.8F);
         player.sendSystemMessage(Component.literal("§c━━━━━━━━ §f추격 시작 §c━━━━━━━━"));
         player.sendSystemMessage(Component.literal("§7복도 끝 4층 옥상 통로까지 달려라. 뒤돌아보지 마라."));
     }
