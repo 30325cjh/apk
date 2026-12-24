@@ -11,6 +11,9 @@ import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.provider.MediaStore;
 import android.content.ContentValues;
 import android.provider.Settings;
@@ -29,6 +32,7 @@ import java.util.UUID;
 
 public class MainActivity extends Activity {
     private static final String PREFS = "gemini_gg_preferences";
+    private static final int REQ_STORAGE = 774;
     private EditText apiKeyField;
     private SharedPreferences prefs;
 
@@ -159,6 +163,8 @@ public class MainActivity extends Activity {
             toast("다른 앱 위에 표시 권한을 허용한 뒤 이 화면에서 다시 눌러 줘.");
             return;
         }
+        String typedKey = apiKeyField.getText().toString().trim();
+        if (!typedKey.isEmpty()) prefs.edit().putString("gemini_api_key", typedKey).apply();
         Intent intent = new Intent(this, OverlayService.class);
         intent.setAction(OverlayService.ACTION_START);
         if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent);
@@ -167,6 +173,15 @@ public class MainActivity extends Activity {
     }
 
     private void exportConnector() {
+        if (Build.VERSION.SDK_INT <= 28 &&
+                checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, REQ_STORAGE);
+            return;
+        }
+        writeConnectorFile();
+    }
+
+    private void writeConnectorFile() {
         String token = prefs.getString("bridge_token", "");
         try {
             java.io.InputStream in = getAssets().open("gg_gemini_bridge.lua");
@@ -176,21 +191,42 @@ public class MainActivity extends Activity {
             while ((n = in.read(data)) != -1) buffer.write(data, 0, n);
             in.close();
             String script = buffer.toString("UTF-8").replace("__BRIDGE_TOKEN__", token);
-
             String fileName = "gg_gemini_bridge.lua";
-            ContentValues values = new ContentValues();
-            values.put(MediaStore.Downloads.DISPLAY_NAME, fileName);
-            values.put(MediaStore.Downloads.MIME_TYPE, "text/plain");
-            values.put(MediaStore.Downloads.RELATIVE_PATH, "Download/GeminiGG");
-            Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
-            if (uri == null) throw new Exception("Downloads 파일을 만들지 못했어.");
-            try (OutputStream output = getContentResolver().openOutputStream(uri)) {
-                if (output == null) throw new Exception("파일을 열지 못했어.");
-                output.write(script.getBytes(StandardCharsets.UTF_8));
+
+            if (Build.VERSION.SDK_INT >= 29) {
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Downloads.DISPLAY_NAME, fileName);
+                values.put(MediaStore.Downloads.MIME_TYPE, "text/plain");
+                values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/GeminiGG");
+                Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                if (uri == null) throw new Exception("Downloads 파일을 만들지 못했어.");
+                try (OutputStream output = getContentResolver().openOutputStream(uri)) {
+                    if (output == null) throw new Exception("파일을 열지 못했어.");
+                    output.write(script.getBytes(StandardCharsets.UTF_8));
+                }
+            } else {
+                java.io.File folder = new java.io.File(
+                        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "GeminiGG");
+                if (!folder.exists() && !folder.mkdirs()) throw new Exception("Downloads 폴더를 만들지 못했어.");
+                java.io.File file = new java.io.File(folder, fileName);
+                try (OutputStream output = new java.io.FileOutputStream(file)) {
+                    output.write(script.getBytes(StandardCharsets.UTF_8));
+                }
             }
             toast("Downloads/GeminiGG/gg_gemini_bridge.lua 저장 완료");
         } catch (Exception e) {
             toast("스크립트 저장 실패: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_STORAGE && grantResults.length > 0 &&
+                grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            writeConnectorFile();
+        } else if (requestCode == REQ_STORAGE) {
+            toast("스크립트 파일을 저장하려면 저장 권한이 필요해.");
         }
     }
 
