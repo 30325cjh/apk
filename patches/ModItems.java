@@ -102,6 +102,14 @@ public final class ModItems {
                         output.accept(ModBlocks.SEALED_GATE);
                         output.accept(ModBlocks.LAST_BELL);
                         output.accept(ModBlocks.FINAL_SEAT);
+                        output.accept(ModBlocks.PAST_FLOOR);
+                        output.accept(ModBlocks.PAST_CRACKED_FLOOR);
+                        output.accept(ModBlocks.PAST_WALL);
+                        output.accept(ModBlocks.PAST_WINDOW);
+                        output.accept(ModBlocks.PAST_DESK);
+                        output.accept(ModBlocks.PAST_DESK_TOP);
+                        output.accept(ModBlocks.PAST_SHELF);
+                        output.accept(ModBlocks.PAST_BELL_STAND);
                     }).build());
 
     public static void initialize() { }
