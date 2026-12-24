@@ -18,6 +18,7 @@ public final class LastClass implements ModInitializer {
         ModBlocks.initialize();
         ModEntities.initialize();
         ModItems.initialize();
+        ModSounds.initialize();
         StoryInteractions.initialize();
         LOGGER.info("잔화: 마지막 종례 — 기억의 뒷면이 열립니다.");
     }

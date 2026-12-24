@@ -1,29 +1,53 @@
-# 잔화: 마지막 종례 (Last Class)
-Minecraft Java Edition 26.4.1 / Fabric story-horror mod.
+# 404호: 꺼지지 않는 종소리
 
-A story-driven survival exploration mod about an abandoned school, distorted memories, and a forgotten fire.
+Minecraft Java Edition 26.4.1 / Fabric horror story mod.
 
-## Survival start
-Craft the 낡은 출석부 with:
-- 1 book
-- 1 paper
-- 1 ink sac
+성림고등학교 화재 사건을 조사하러 온 플레이어가 다섯 유품을 찾으며, 자신이 사건의 바깥에 있는 취재자가 아니었다는 사실을 마주하는 심리 공포 시나리오다.
 
-Use the book in a clear outdoor area. It creates the school in front of you, so keep a generous open space and back up an important world before the first use.
+## 시작 아이템 조합법
 
-## Gameplay
-- Explore the abandoned classroom, corridor, staff room and burnt annex.
-- The three main memories are enough to advance the story; the keyring is used separately to open the iron-bar gate.
-- The school map gives a compact progress hint.
-- The empty-seat apparition freezes when directly watched. The homeroom watcher follows quietly and keeps its distance.
-- Ambient sounds and a darker, more oppressive school layout build tension without graphic content.
+낡은 출석부 — 무형 조합
 
-## Requirements
+- 책 1개
+- 종이 1개
+- 먹물 주머니 1개
+
+조합한 출석부를 야외에서 사용하면 학교와 운동장이 플레이어 앞에 소환된다. 이 구조물은 지하·동굴에서도 공간을 확보하기 위해 넓은 범위의 지형을 파내고 설치한다.
+
+**주의:** 소환 범위는 약 85×79블록이며, 높이 방향으로도 넓은 공간을 비운다. 중요한 건축물이나 기지가 있는 곳에서 사용하지 말고, 새 월드 또는 백업한 월드에서 테스트한다.
+
+## 진행
+
+1. 운동장과 정문을 지나 1층 교무실·중앙 현관을 조사한다.
+2. 2층 방송실에서 카세트를 확인한다.
+3. 3층 과학실·음악실에서 일기와 조사 단서를 찾는다.
+4. 4층 2학년 3반과 옥상 통로에서 다섯 유품을 완성한다.
+5. 잠긴 옥상 열쇠는 모드 전용 방화문에만 사용한다. 일반 철창에는 반응하지 않는다.
+6. 마지막 종을 울린 뒤 생기는 기록 구역에서 카세트·편지·학생증을 확인한다.
+7. 마지막 책상 앞에서 엔딩 연출을 진행한다.
+
+## 다섯 유품
+
+- 젖은 손수건
+- 녹아내린 명찰
+- 찌그러진 트로피
+- 불탄 일기장
+- 잠긴 옥상 열쇠
+
+유품과 단서는 우클릭으로 읽는다. 모든 유품을 모아야 4층의 마지막 진행이 열린다.
+
+## 리소스와 몬스터
+
+- 오리지널 픽셀 아트 텍스처 및 다중 파트 블록 모델
+- 재의 형체 전용 텍스처와 근접 공격 추격 AI
+- 절차 생성된 잿바람, 심장 박동, 불씨, 왜곡된 종소리
+- 4층 규모의 학교 본관과 운동장
+
+## 요구 사항
+
 - Minecraft Java Edition 26.4.1
 - Fabric Loader 0.20.1+
 - Fabric API 0.170.0+26.4.1
-- Java 25 for development/building
+- Java 25 (개발/빌드)
 
-The GitHub Actions workflow reassembles and verifies the source archive, aligns the Fabric API metadata and compile dependency with 0.170.0, overlays the survival/horror adjustments, then builds and uploads the JAR.
-
-This is a first playable story scenario, not a polished multi-region campaign. Back up worlds before testing.
+이 버전은 기능 구현과 빌드 검증 단계다. 실제 Dawn 클라이언트에서의 플레이 테스트는 별도로 필요하다.

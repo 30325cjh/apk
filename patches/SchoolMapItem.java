@@ -14,10 +14,10 @@ public final class SchoolMapItem extends Item {
     @Override
     public InteractionResult use(Level level, Player user, InteractionHand hand) {
         if (level.isClientSide()) return InteractionResult.SUCCESS;
-        user.sendSystemMessage(Component.literal("§7[학교 안내도] §f서쪽 교실과 교무실을 먼저 살펴보고, 잠긴 철문 너머의 불탄 별관을 확인하자."));
+        user.sendSystemMessage(Component.literal("§7[학교 안내도] §f1층부터 4층까지 조사하자. 운동장, 교무실, 방송실, 과학실, 음악실, 2학년 3반, 옥상 통로를 확인하자."));
         user.sendSystemMessage(Component.literal("§8기억 복원: " + StoryProgress.count(user) + "/" + StoryProgress.totalClues()
-                + "  |  단체 사진 · 교무실 메모 · 화재 기록"));
-        user.sendSystemMessage(Component.literal("§8열쇠고리는 철문 가까이에서 사용한다. 종 조각은 별관 깊은 곳에 있다."));
+                + "  |  젖은 손수건 · 녹아내린 명찰 · 찌그러진 트로피 · 불탄 일기장 · 잠긴 옥상 열쇠"));
+        user.sendSystemMessage(Component.literal("§8잠긴 옥상 열쇠는 4층 방화문에만 사용한다. 일반 철창에는 반응하지 않는다."));
         return InteractionResult.SUCCESS;
     }
 }

@@ -76,7 +76,6 @@ public final class PostBellBuilder {
         set(level, origin, right, forward, 7, 1, 25, ModBlocks.FINAL_SEAT.defaultBlockState());
 
         drop(level, at(origin, right, forward, 3, 1.1D, 4), new ItemStack(ModItems.VOICE_CASSETTE));
-        drop(level, at(origin, right, forward, 11, 1.1D, 11), new ItemStack(ModItems.STUDENT_DIARY));
         drop(level, at(origin, right, forward, 3, 1.1D, 19), new ItemStack(ModItems.REPLY_LETTER));
         drop(level, at(origin, right, forward, 11, 1.1D, 21), new ItemStack(ModItems.LAST_PHOTO));
 

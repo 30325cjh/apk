@@ -22,14 +22,14 @@ public final class ModItems {
             SchoolMapItem::new, new Item.Properties().stacksTo(1));
 
     public static final Item CLASS_PHOTO = register("class_photo", props -> new MemoryClueItem(props,
-            "6학년 2반 단체 사진. 다섯 명이 어깨를 맞대고 웃고 있다. 사진 뒤에는 '서윤아, 마지막 종례 때 보자'라고 적혀 있다.",
-            StoryProgress.PHOTO, "단체 사진", false), new Item.Properties().stacksTo(1));
+            "젖은 손수건. 모서리에 404라는 숫자가 실로 수놓아져 있다.",
+            StoryProgress.PHOTO, "젖은 손수건", false), new Item.Properties().stacksTo(1));
     public static final Item TEACHER_NOTE = register("teacher_note", props -> new MemoryClueItem(props,
-            "교무실 메모: '서윤의 전학 서류를 앨범에도 남겨 둘 것. 아이들이 이름을 잊지 않도록 사진 뒷면에도 적어 두었다.'",
-            StoryProgress.TEACHER, "교무실 메모", false), new Item.Properties().stacksTo(1));
+            "녹아내린 명찰. 2학년 3반이라는 글자와 지워진 이름의 흔적이 남아 있다.",
+            StoryProgress.TEACHER, "녹아내린 명찰", false), new Item.Properties().stacksTo(1));
     public static final Item FIRE_REPORT = register("fire_report", props -> new MemoryClueItem(props,
-            "화재 조사 기록: 축제 준비 중 영상실의 오래된 전기 설비에서 화재가 발생했다. 학생과 교직원은 모두 대피했다. 학교는 이후 폐쇄되었다.",
-            StoryProgress.FIRE, "화재 조사 기록", false), new Item.Properties().stacksTo(1));
+            "찌그러진 트로피. 밑면에 '그날 장난은 우리 모두의 비밀'이라고 긁혀 있다.",
+            StoryProgress.FIRE, "찌그러진 트로피", false), new Item.Properties().stacksTo(1));
     public static final Item BELL_FRAGMENT = register("bell_fragment", props -> new MemoryClueItem(props,
             "종 조각 안쪽에 새겨진 문장: '서윤아, 우리가 잊어도 함께 보낸 시간은 없어지지 않아.'",
             StoryProgress.BELL, "종 조각", false), new Item.Properties().stacksTo(1));
@@ -40,8 +40,8 @@ public final class ModItems {
             "방송실 카세트. 버튼은 눌리지 않는데, 재생을 누르자 오래된 목소리가 흘러나온다.",
             StoryProgress.TAPE, "방송실 카세트", false), new Item.Properties().stacksTo(1));
     public static final Item STUDENT_DIARY = register("student_diary", props -> new MemoryClueItem(props,
-            "2학년 6반 일기. 서윤의 이름이 여러 번 지워졌다가 다시 적혀 있다.",
-            StoryProgress.DIARY, "학생의 일기", false), new Item.Properties().stacksTo(1));
+            "불탄 일기장. 마지막으로 남은 문장은 '창고 문을 잠근 건 우리였다.'",
+            StoryProgress.DIARY, "불탄 일기장", false), new Item.Properties().stacksTo(1));
     public static final Item REPLY_LETTER = register("reply_letter", props -> new MemoryClueItem(props,
             "보내지 못한 답장. 편지 끝에는 운동장 뒤에서 만나자는 약속이 적혀 있다.",
             StoryProgress.LETTER, "답장", false), new Item.Properties().stacksTo(1));
