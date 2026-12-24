@@ -5,6 +5,8 @@ from pathlib import Path
 
 ROOT = Path("mod/src/main/resources/assets/lastclass")
 TEX = ROOT / "textures" / "block"
+(ROOT / "textures" / "entity").mkdir(parents=True, exist_ok=True)
+(ROOT / "lang").mkdir(parents=True, exist_ok=True)
 MODELS = ROOT / "models" / "block"
 ITEMS = ROOT / "models" / "item"
 BLOCKSTATES = ROOT / "blockstates"
