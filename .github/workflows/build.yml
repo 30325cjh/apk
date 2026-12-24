@@ -38,6 +38,35 @@ jobs:
           mkdir -p mod/src/client/java/kr/lastclass/client
           cp patches/LastClassClient.java mod/src/client/java/kr/lastclass/client/LastClassClient.java
 
+      - name: Match Fabric API version to Dawn client
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path("mod")
+          replacements = {
+              "0.170.1+26.4.1": "0.170.0+26.4.1",
+              ">=0.170.1": ">=0.170.0",
+          }
+          for path in root.rglob("*"):
+              if not path.is_file():
+                  continue
+              try:
+                  original = path.read_text(encoding="utf-8")
+              except (UnicodeDecodeError, OSError):
+                  continue
+              updated = original
+              for old, new in replacements.items():
+                  updated = updated.replace(old, new)
+              if updated != original:
+                  path.write_text(updated, encoding="utf-8")
+          print("Updated mod metadata/build declarations to Fabric API 0.170.0.")
+          PY
+          if grep -R -nE '0\.170\.1|>=0\.170\.1' mod; then
+            echo "An outdated Fabric API requirement remains."
+            exit 1
+          fi
+
       - name: Build mod
         run: gradle --no-daemon -p mod clean build
 

@@ -15,24 +15,14 @@ A story-driven exploration mod about an abandoned school, distorted memories, an
 1. Open **Actions** and select **Build Last Class Fabric Mod**.
 2. Wait for a successful run.
 3. Download the **lastclass-fabric-26.4** artifact.
-4. Put the JAR in the Minecraft `mods` folder with Fabric Loader and the matching Fabric API.
-
-The source archive is stored as six Base64 chunks in `modsrc/`. The workflow reassembles and checks its SHA-256, then overlays the 26.4 client registry import fix from `patches/LastClassClient.java` before building.
+4. Put the JAR in the Minecraft `mods` folder with Fabric Loader and Fabric API 0.170.0+26.4.1 or newer.
 
 ## Requirements
 - Minecraft Java Edition 26.4.1
 - Fabric Loader 0.20.1+
-- Fabric API 0.170.1+26.4.1
+- Fabric API 0.170.0+26.4.1
 - Java 25 for development/building
 
-## Local build
-```bash
-cat modsrc/lastclass-00.b64 modsrc/lastclass-01.b64 modsrc/lastclass-02.b64 modsrc/lastclass-03.b64 modsrc/lastclass-04.b64 modsrc/lastclass-05.b64 | base64 -d > LastClass_Fabric_26.4_Source.tar.xz
-xz -t LastClass_Fabric_26.4_Source.tar.xz
-mkdir mod && tar -xJf LastClass_Fabric_26.4_Source.tar.xz -C mod
-mkdir -p mod/src/client/java/kr/lastclass/client
-cp patches/LastClassClient.java mod/src/client/java/kr/lastclass/client/LastClassClient.java
-gradle --no-daemon -p mod clean build
-```
+The GitHub Actions workflow reassembles and verifies the source archive, aligns the Fabric API metadata and compile dependency with 0.170.0, then builds and uploads the JAR.
 
 This is a first playable story scenario, not a polished multi-region campaign. Back up worlds before testing.
