@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -56,32 +56,13 @@ jobs:
           cp patches/HomeroomWatcherEntity.java mod/src/main/java/kr/lastclass/entity/HomeroomWatcherEntity.java
           cp patches/HallwayChaserEntity.java mod/src/main/java/kr/lastclass/entity/HallwayChaserEntity.java
           cp patches/LastClassClient.java mod/src/client/java/kr/lastclass/client/LastClassClient.java
+          cp patches/AshChaserModel.java mod/src/client/java/kr/lastclass/client/model/AshChaserModel.java
+          cp patches/AshChaserModelLayers.java mod/src/client/java/kr/lastclass/client/model/AshChaserModelLayers.java
+          cp patches/AshChaserRenderer.java mod/src/client/java/kr/lastclass/client/renderer/AshChaserRenderer.java
           mkdir -p mod/src/main/resources/data/lastclass/recipe
           cp patches/old_attendance_book.json mod/src/main/resources/data/lastclass/recipe/old_attendance_book.json
           mkdir -p mod/src/main/resources/assets/lastclass/textures/item
           base64 --decode assets/class_photo_64.b64 > mod/src/main/resources/assets/lastclass/textures/item/class_photo.png
-
-      - name: Export client model source for dedicated chase model
-        shell: bash
-        run: |
-          mkdir -p patches/inspected
-          if [ ! -f patches/inspected/SpecterRenderState.java ]; then
-            find mod/src -name 'SpecterModel.java' -o -name 'SpecterRenderer.java' -o -name 'SpecterModelLayers.java' | sort
-            MODEL="$(find mod/src -name 'SpecterModel.java' | head -n 1)"
-            RENDERER="$(find mod/src -name 'SpecterRenderer.java' | head -n 1)"
-            LAYERS="$(find mod/src -name 'SpecterModelLayers.java' | head -n 1)"
-            STATE="$(find mod/src -name 'SpecterRenderState.java' | head -n 1)"
-            test -n "$MODEL" && test -n "$RENDERER" && test -n "$LAYERS" && test -n "$STATE"
-            cp "$MODEL" patches/inspected/SpecterModel.java
-            cp "$RENDERER" patches/inspected/SpecterRenderer.java
-            cp "$LAYERS" patches/inspected/SpecterModelLayers.java
-            cp "$STATE" patches/inspected/SpecterRenderState.java
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add patches/inspected
-            git commit -m "Expose client model source for custom chase geometry"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
-          fi
 
       - name: Generate mod block and item assets
         shell: bash
