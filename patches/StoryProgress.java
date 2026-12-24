@@ -8,6 +8,7 @@ import kr.lastclass.entity.EmptySeatEntity;
 import kr.lastclass.entity.HallwayChaserEntity;
 import kr.lastclass.entity.HomeroomWatcherEntity;
 import kr.lastclass.world.PostBellBuilder;
+import kr.lastclass.world.SchoolMapBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -343,6 +344,37 @@ public final class StoryProgress {
             player.teleportTo(sx + 0.5D, sy, sz + 0.5D);
         }
         player.sendSystemMessage(Component.literal("§8━━━━━━━━ §7다시, 첫 번째 밤 §8━━━━━━━━"));
+        if (level instanceof ServerLevel server) resetToFirstNight(player, server);
+    }
+
+    /** Rebuilds the same school set and clears story flags so the ending is a real loop. */
+    private static void resetToFirstNight(Player player, ServerLevel server) {
+        int ox = storedTag(player, "404_map_origin_x");
+        int oy = storedTag(player, "404_map_origin_y");
+        int oz = storedTag(player, "404_map_origin_z");
+        int fx = storedTag(player, "404_map_fx");
+        int fz = storedTag(player, "404_map_fz");
+        int rx = storedTag(player, "404_map_rx");
+        int rz = storedTag(player, "404_map_rz");
+        int direction = storedTag(player, "404_map_direction");
+
+        if (player.entityTags().contains(MEMORY_PAST)) toggleMemoryLayer(player, server);
+        if (ox != Integer.MIN_VALUE && oy != Integer.MIN_VALUE && oz != Integer.MIN_VALUE
+                && fx != Integer.MIN_VALUE && fz != Integer.MIN_VALUE
+                && rx != Integer.MIN_VALUE && rz != Integer.MIN_VALUE) {
+            float yaw = fx > 0 ? -90.0F : fx < 0 ? 90.0F : fz < 0 ? 180.0F : 0.0F;
+            player.setYRot(yaw);
+            BlockPos origin = new BlockPos(ox, oy, oz);
+            BlockPos bellMarker = origin.offset(rx * 28 + fx * 22, 23, rz * 28 + fz * 22);
+            server.setBlock(bellMarker, Blocks.AIR.defaultBlockState(), 3);
+        }
+
+        player.entityTags().removeAll(List.of(STARTED, PHOTO, TEACHER, FIRE, DIARY, KEY, BELL,
+                BELL_RUNG, TAPE, LETTER, LAST_PHOTO, CHASE, ENDING, MEMORY_PAST));
+        if (ox != Integer.MIN_VALUE && oy != Integer.MIN_VALUE && oz != Integer.MIN_VALUE) {
+            SchoolMapBuilder.build(server, new BlockPos(ox, oy, oz), player);
+        }
+        begin(player);
     }
 
     private static void summonStudentEchoes(ServerLevel server, Player player) {
