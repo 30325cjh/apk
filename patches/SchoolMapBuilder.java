@@ -190,9 +190,12 @@ public final class SchoolMapBuilder {
         spawnWatcher(level, at(origin, right, forward, 50, 15, 7), 180.0F);
 
         player.getInventory().add(new ItemStack(ModItems.SCHOOL_MAP));
-        player.teleportTo(at(origin, right, forward, 28, 1, -9).getX() + 0.5D,
-                at(origin, right, forward, 28, 1, -9).getY(),
-                at(origin, right, forward, 28, 1, -9).getZ() + 0.5D);
+        BlockPos entrance = at(origin, right, forward, 28, 1, -9);
+        player.entityTags().removeIf(tag -> tag.startsWith("404_start_"));
+        player.addTag("404_start_x=" + entrance.getX());
+        player.addTag("404_start_y=" + entrance.getY());
+        player.addTag("404_start_z=" + entrance.getZ());
+        player.teleportTo(entrance.getX() + 0.5D, entrance.getY(), entrance.getZ() + 0.5D);
         player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                 "§8[404호] §7성림고등학교 운동장에 도착했다. 정문은 뒤에서 닫혔다. 1층부터 4층까지 다섯 유품과 화재 기록을 찾아라."));
         player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
