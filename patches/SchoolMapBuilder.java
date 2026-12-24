@@ -33,7 +33,7 @@ public final class SchoolMapBuilder {
     public static void build(ServerLevel level, BlockPos origin, Player player) {
         Direction forward = player.getDirection();
         Direction right = forward.getClockWise();
-        BlockPos marker = at(origin, right, forward, 28, 22, 22);
+        BlockPos marker = at(origin, right, forward, 28, 23, 22);
         if (level.getBlockState(marker).is(ModBlocks.LAST_BELL)) {
             player.sendSystemMessage(net.minecraft.network.chat.Component.literal("§8[404호] §7이 학교는 이미 이곳에 남아 있다."));
             return;
@@ -203,6 +203,7 @@ public final class SchoolMapBuilder {
         player.addTag("404_map_fz=" + forward.getStepZ());
         player.addTag("404_map_rx=" + right.getStepX());
         player.addTag("404_map_rz=" + right.getStepZ());
+        player.addTag("404_map_direction=" + forward.get2DDataValue());
         player.teleportTo(entrance.getX() + 0.5D, entrance.getY(), entrance.getZ() + 0.5D);
         player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                 "§8[404호] §7성림고등학교 운동장에 도착했다. 정문은 뒤에서 닫혔다. 1층부터 4층까지 다섯 유품과 화재 기록을 찾아라."));
