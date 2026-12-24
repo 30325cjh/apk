@@ -78,11 +78,32 @@ jobs:
             exit 1
           fi
 
-      - name: Verify recipe JSON
-        run: python3 -m json.tool mod/src/main/resources/data/lastclass/recipe/old_attendance_book.json > /dev/null
+      - name: Verify Minecraft 26.4 recipe schema
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          recipe_path = Path("mod/src/main/resources/data/lastclass/recipe/old_attendance_book.json")
+          data = json.loads(recipe_path.read_text(encoding="utf-8"))
+          assert data["type"] == "minecraft:crafting_shapeless"
+          assert data["ingredients"] == ["minecraft:book", "minecraft:paper", "minecraft:ink_sac"]
+          assert data["result"]["id"] == "lastclass:old_attendance_book"
+          assert len(data["ingredients"]) == 3
+          print("Recipe schema valid: all 26.4 ingredients use item ID strings.")
+          PY
 
       - name: Build mod
         run: gradle --no-daemon -p mod clean build
+
+      - name: Verify packaged recipe path and contents
+        shell: bash
+        run: |
+          JAR="$(find mod/build/libs -maxdepth 1 -name '*.jar' ! -name '*-sources.jar' | head -n 1)"
+          test -n "$JAR"
+          jar tf "$JAR" | grep -Fx 'data/lastclass/recipe/old_attendance_book.json'
+          unzip -p "$JAR" data/lastclass/recipe/old_attendance_book.json | python3 -c 'import json,sys; d=json.load(sys.stdin); assert all(isinstance(x,str) for x in d["ingredients"]); assert d["result"]["id"] == "lastclass:old_attendance_book"'
+          echo "Packaged recipe validated in $JAR"
 
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4

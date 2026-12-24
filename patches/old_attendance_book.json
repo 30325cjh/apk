@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    { "item": "minecraft:book" },
-    { "item": "minecraft:paper" },
-    { "item": "minecraft:ink_sac" }
+    "minecraft:book",
+    "minecraft:paper",
+    "minecraft:ink_sac"
   ],
   "result": {
     "id": "lastclass:old_attendance_book",
