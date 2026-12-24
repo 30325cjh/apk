@@ -29,10 +29,11 @@ jobs:
       - name: Reassemble and verify source archive
         shell: bash
         run: |
-          mkdir -p mod
-          head -c 4000 modsrc/lastclass-02.b64 > /tmp/lastclass-02.b64
-          cat modsrc/lastclass-00.b64 modsrc/lastclass-01.b64 /tmp/lastclass-02.b64 modsrc/lastclass-03.b64 | base64 --decode > LastClass_Fabric_26.4_Source.tar.xz
+          cat modsrc/lastclass-00.b64 modsrc/lastclass-01.b64 modsrc/lastclass-02.b64 modsrc/lastclass-03.b64 modsrc/lastclass-04.b64 modsrc/lastclass-05.b64 | base64 --decode > LastClass_Fabric_26.4_Source.tar.xz
+          test "$(stat -c%s LastClass_Fabric_26.4_Source.tar.xz)" = "14488"
+          echo "bffcd11b02e973fd04304ef2e199b225559d348b31159086449981cc3a106de3  LastClass_Fabric_26.4_Source.tar.xz" | sha256sum --check
           xz --test LastClass_Fabric_26.4_Source.tar.xz
+          mkdir -p mod
           tar -xJf LastClass_Fabric_26.4_Source.tar.xz -C mod
 
       - name: Build mod
