@@ -18,6 +18,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -356,7 +357,6 @@ public final class StoryProgress {
         int fz = storedTag(player, "404_map_fz");
         int rx = storedTag(player, "404_map_rx");
         int rz = storedTag(player, "404_map_rz");
-        int direction = storedTag(player, "404_map_direction");
 
         if (player.entityTags().contains(MEMORY_PAST)) toggleMemoryLayer(player, server);
         if (ox != Integer.MIN_VALUE && oy != Integer.MIN_VALUE && oz != Integer.MIN_VALUE
@@ -371,6 +371,11 @@ public final class StoryProgress {
 
         player.entityTags().removeAll(List.of(STARTED, PHOTO, TEACHER, FIRE, DIARY, KEY, BELL,
                 BELL_RUNG, TAPE, LETTER, LAST_PHOTO, CHASE, ENDING, MEMORY_PAST));
+        var cleanup = player.getBoundingBox().inflate(100.0D, 50.0D, 100.0D);
+        server.getEntitiesOfClass(HallwayChaserEntity.class, cleanup).forEach(entity -> entity.discard());
+        server.getEntitiesOfClass(EmptySeatEntity.class, cleanup).forEach(entity -> entity.discard());
+        server.getEntitiesOfClass(HomeroomWatcherEntity.class, cleanup).forEach(entity -> entity.discard());
+        server.getEntitiesOfClass(ItemEntity.class, cleanup).forEach(entity -> entity.discard());
         if (ox != Integer.MIN_VALUE && oy != Integer.MIN_VALUE && oz != Integer.MIN_VALUE) {
             SchoolMapBuilder.build(server, new BlockPos(ox, oy, oz), player);
         }
