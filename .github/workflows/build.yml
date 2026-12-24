@@ -169,7 +169,7 @@ jobs:
               recipe = {"type": "minecraft:crafting_shapeless", "ingredients": ingredients,
                         "result": {"id": f"lastclass:{item_name}", "count": 1}}
               (recipe_dir / f"{item_name}.json").write_text(
-                  json.dumps(recipe, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+                  json.dumps(recipe, ensure_ascii=False, indent=2), encoding="utf-8")
           print(f"Generated {len(block_textures)} mod-only block models and {len(item_textures)} story-item models.")
           PY
 
