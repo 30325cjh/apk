@@ -6,9 +6,9 @@
 
     <application
         android:allowBackup="false"
-        android:label="Gemini Floating Assistant"
+        android:label="Gemini Game Debugger"
         android:supportsRtl="true"
-        android:usesCleartextTraffic="false"
+        android:usesCleartextTraffic="true"
         android:theme="@style/AppTheme">
         <activity
             android:name=".MainActivity"
