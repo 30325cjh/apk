@@ -1,19 +1,30 @@
 package kr.lastclass.story;
 
 import kr.lastclass.ModEntities;
+import kr.lastclass.ModBlocks;
+import kr.lastclass.ModItems;
 import kr.lastclass.ModSounds;
 import kr.lastclass.entity.EmptySeatEntity;
 import kr.lastclass.entity.HallwayChaserEntity;
+import kr.lastclass.entity.HomeroomWatcherEntity;
 import kr.lastclass.world.PostBellBuilder;
+import kr.lastclass.world.SchoolMapBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
 
@@ -32,6 +43,7 @@ public final class StoryProgress {
     public static final String LAST_PHOTO = "404_identity_photo";
     public static final String CHASE = "404_chase_started";
     public static final String ENDING = "404_loop_ending";
+    public static final String MEMORY_PAST = "404_memory_past";
 
     private static final List<String> REQUIRED = List.of(PHOTO, TEACHER, FIRE, DIARY, KEY);
     private static final List<String> AFTER_BELL = List.of(TAPE, LETTER, LAST_PHOTO);
@@ -46,6 +58,8 @@ public final class StoryProgress {
             return;
         }
         player.addTag(STARTED);
+        player.getInventory().add(new ItemStack(ModItems.FLASHLIGHT));
+        player.getInventory().add(new ItemStack(ModItems.CRACKED_GLASSES));
         player.sendSystemMessage(Component.literal("§8[성림고등학교] §7의뢰 내용: 10년 전 화재의 원인을 확인하고 다섯 유품을 회수한다."));
         player.sendSystemMessage(Component.literal("§7현관문이 닫혔다. 휴대용 손전등을 켜고 1층 교무실부터 조사하자."));
         player.sendSystemMessage(Component.literal("§8벽의 그을음 자국은 모두 위층, 4층 옥상 통로를 향하고 있다."));
@@ -140,6 +154,93 @@ public final class StoryProgress {
         return (int) AFTER_BELL.stream().filter(player.entityTags()::contains).count();
     }
 
+    /** Swaps the built school set between the ruined present and its intact past. */
+    public static void toggleMemoryLayer(Player player, ServerLevel level) {
+        if (!hasStarted(player)) {
+            player.sendSystemMessage(Component.literal("§7먼저 낡은 출석부로 조사를 시작해야 한다."));
+            return;
+        }
+        int ox = storedTag(player, "404_map_origin_x");
+        int oy = storedTag(player, "404_map_origin_y");
+        int oz = storedTag(player, "404_map_origin_z");
+        int fx = storedTag(player, "404_map_fx");
+        int fz = storedTag(player, "404_map_fz");
+        int rx = storedTag(player, "404_map_rx");
+        int rz = storedTag(player, "404_map_rz");
+        if (ox == Integer.MIN_VALUE || oy == Integer.MIN_VALUE || oz == Integer.MIN_VALUE
+                || (fx == 0 && fz == 0) || (rx == 0 && rz == 0)) {
+            player.sendSystemMessage(Component.literal("§8기억의 좌표가 흐릿하다. 낡은 출석부로 학교를 먼저 불러와야 한다."));
+            return;
+        }
+
+        boolean intoPast = !player.entityTags().contains(MEMORY_PAST);
+        BlockPos origin = new BlockPos(ox, oy, oz);
+        int changed = 0;
+        for (int x = -14; x <= 70; x++) {
+            for (int z = -16; z <= 62; z++) {
+                for (int y = 0; y <= 27; y++) {
+                    BlockPos pos = origin.offset(rx * x + fx * z, y, rz * x + fz * z);
+                    BlockState state = level.getBlockState(pos);
+                    BlockState replacement = intoPast ? pastState(state) : presentState(state);
+                    if (replacement != null) {
+                        level.setBlock(pos, replacement, 3);
+                        changed++;
+                    }
+                }
+            }
+        }
+
+        if (intoPast) {
+            player.addTag(MEMORY_PAST);
+            player.sendSystemMessage(Component.literal("§b기억의 층위: 10년 전 성림고등학교."));
+            player.sendSystemMessage(Component.literal("§7불이 나기 전의 교실이 잠시 겹쳐 보인다. 누군가 복도 끝에서 너를 기다린다."));
+        } else {
+            player.entityTags().remove(MEMORY_PAST);
+            player.sendSystemMessage(Component.literal("§8기억의 층위: 화재 이후의 폐교."));
+            player.sendSystemMessage(Component.literal("§7벽의 그을음과 무너진 책상이 다시 모습을 드러낸다."));
+        }
+        level.sendParticles(intoPast ? ParticleTypes.CRIMSON_SPORE : ParticleTypes.LARGE_SMOKE,
+                player.getX(), player.getY() + 1.0D, player.getZ(), 36,
+                0.75D, 0.9D, 0.75D, 0.025D);
+        level.playSound(null, player.blockPosition(), ModSounds.WRONG_BELL,
+                SoundSource.AMBIENT, 0.75F, intoPast ? 0.68F : 0.92F);
+        player.sendSystemMessage(Component.literal("§8[기억 전환] §7학교의 흔적 " + changed + "곳이 바뀌었다."));
+    }
+
+    private static BlockState pastState(BlockState state) {
+        if (state.is(ModBlocks.CHARRED_WALL) || state.is(ModBlocks.ASH_WEB))
+            return ModBlocks.PAST_WALL.defaultBlockState();
+        if (state.is(ModBlocks.SCHOOL_FLOOR)) return ModBlocks.PAST_FLOOR.defaultBlockState();
+        if (state.is(ModBlocks.CRACKED_FLOOR)) return ModBlocks.PAST_CRACKED_FLOOR.defaultBlockState();
+        if (state.is(ModBlocks.CLOUDY_WINDOW)) return ModBlocks.PAST_WINDOW.defaultBlockState();
+        if (state.is(ModBlocks.CLASS_DESK)) return ModBlocks.PAST_DESK.defaultBlockState();
+        if (state.is(ModBlocks.DESK_TOP)) return ModBlocks.PAST_DESK_TOP.defaultBlockState();
+        if (state.is(ModBlocks.ARCHIVE_SHELF)) return ModBlocks.PAST_SHELF.defaultBlockState();
+        if (state.is(ModBlocks.BELL_STAND)) return ModBlocks.PAST_BELL_STAND.defaultBlockState();
+        return null;
+    }
+
+    private static BlockState presentState(BlockState state) {
+        if (state.is(ModBlocks.PAST_WALL)) return ModBlocks.CHARRED_WALL.defaultBlockState();
+        if (state.is(ModBlocks.PAST_FLOOR)) return ModBlocks.SCHOOL_FLOOR.defaultBlockState();
+        if (state.is(ModBlocks.PAST_CRACKED_FLOOR)) return ModBlocks.CRACKED_FLOOR.defaultBlockState();
+        if (state.is(ModBlocks.PAST_WINDOW)) return ModBlocks.CLOUDY_WINDOW.defaultBlockState();
+        if (state.is(ModBlocks.PAST_DESK)) return ModBlocks.CLASS_DESK.defaultBlockState();
+        if (state.is(ModBlocks.PAST_DESK_TOP)) return ModBlocks.DESK_TOP.defaultBlockState();
+        if (state.is(ModBlocks.PAST_SHELF)) return ModBlocks.ARCHIVE_SHELF.defaultBlockState();
+        if (state.is(ModBlocks.PAST_BELL_STAND)) return ModBlocks.BELL_STAND.defaultBlockState();
+        return null;
+    }
+
+    private static int storedTag(Player player, String key) {
+        String prefix = key + "=";
+        return player.entityTags().stream().filter(tag -> tag.startsWith(prefix)).findFirst()
+                .map(tag -> {
+                    try { return Integer.parseInt(tag.substring(prefix.length())); }
+                    catch (NumberFormatException ignored) { return Integer.MIN_VALUE; }
+                }).orElse(Integer.MIN_VALUE);
+    }
+
     public static void ringBell(Player player, ServerLevel level, BlockPos bellPos) {
         if (!hasStarted(player)) {
             player.sendSystemMessage(Component.literal("§7낡은 출석부로 의뢰를 시작해야 한다."));
@@ -193,6 +294,12 @@ public final class StoryProgress {
                 server.addFreshEntity(chaser);
             }
         }
+        if (level instanceof ServerLevel server) {
+            server.sendParticles(ParticleTypes.CRIMSON_SPORE, player.getX(), player.getY() + 1.0D,
+                    player.getZ(), 64, 1.6D, 1.0D, 1.6D, 0.035D);
+            server.sendParticles(ParticleTypes.LARGE_SMOKE, player.getX(), player.getY() + 0.8D,
+                    player.getZ(), 28, 1.2D, 0.7D, 1.2D, 0.015D);
+        }
         level.playSound(null, player.blockPosition(), ModSounds.PANIC_HEARTBEAT, SoundSource.HOSTILE, 1.5F, 1.0F);
         level.playSound(null, player.blockPosition(), ModSounds.FIRE_CRACKLE, SoundSource.AMBIENT, 1.0F, 0.8F);
         player.sendSystemMessage(Component.literal("§c━━━━━━━━ §f추격 시작 §c━━━━━━━━"));
@@ -214,6 +321,15 @@ public final class StoryProgress {
                     .forEach(entity -> entity.discard());
         }
         level.playSound(null, player.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.AMBIENT, 1.5F, 0.82F);
+        if (level instanceof ServerLevel server) {
+            server.sendParticles(ParticleTypes.CRIMSON_SPORE, player.getX(), player.getY() + 1.0D,
+                    player.getZ(), 96, 1.9D, 1.3D, 1.9D, 0.02D);
+            server.sendParticles(ParticleTypes.LARGE_SMOKE, player.getX(), player.getY() + 0.7D,
+                    player.getZ(), 64, 1.5D, 0.8D, 1.5D, 0.01D);
+            summonStudentEchoes(server, player);
+        }
+        replaceFlashlightWithLighter(player);
+        player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 32, 0, false, false, false));
         player.sendSystemMessage(Component.literal("§8━━━━━━━━ §f거울 너머의 출석부 §8━━━━━━━━"));
         player.sendSystemMessage(Component.literal("§7거울 속 학생증의 이름은 네 이름과 같았다. 너는 취재자가 아니었다."));
         player.sendSystemMessage(Component.literal("§7불장난을 시작한 무리 중 한 명. 문을 잠그고 혼자 빠져나간 사람."));
@@ -228,6 +344,70 @@ public final class StoryProgress {
             player.teleportTo(sx + 0.5D, sy, sz + 0.5D);
         }
         player.sendSystemMessage(Component.literal("§8━━━━━━━━ §7다시, 첫 번째 밤 §8━━━━━━━━"));
+        if (level instanceof ServerLevel server) resetToFirstNight(player, server);
+    }
+
+    /** Rebuilds the same school set and clears story flags so the ending is a real loop. */
+    private static void resetToFirstNight(Player player, ServerLevel server) {
+        int ox = storedTag(player, "404_map_origin_x");
+        int oy = storedTag(player, "404_map_origin_y");
+        int oz = storedTag(player, "404_map_origin_z");
+        int fx = storedTag(player, "404_map_fx");
+        int fz = storedTag(player, "404_map_fz");
+        int rx = storedTag(player, "404_map_rx");
+        int rz = storedTag(player, "404_map_rz");
+
+        if (player.entityTags().contains(MEMORY_PAST)) toggleMemoryLayer(player, server);
+        if (ox != Integer.MIN_VALUE && oy != Integer.MIN_VALUE && oz != Integer.MIN_VALUE
+                && fx != Integer.MIN_VALUE && fz != Integer.MIN_VALUE
+                && rx != Integer.MIN_VALUE && rz != Integer.MIN_VALUE) {
+            float yaw = fx > 0 ? -90.0F : fx < 0 ? 90.0F : fz < 0 ? 180.0F : 0.0F;
+            player.setYRot(yaw);
+            BlockPos origin = new BlockPos(ox, oy, oz);
+            BlockPos bellMarker = origin.offset(rx * 28 + fx * 22, 23, rz * 28 + fz * 22);
+            server.setBlock(bellMarker, Blocks.AIR.defaultBlockState(), 3);
+        }
+
+        player.entityTags().removeAll(List.of(STARTED, PHOTO, TEACHER, FIRE, DIARY, KEY, BELL,
+                BELL_RUNG, TAPE, LETTER, LAST_PHOTO, CHASE, ENDING, MEMORY_PAST));
+        var cleanup = player.getBoundingBox().inflate(100.0D, 50.0D, 100.0D);
+        server.getEntitiesOfClass(HallwayChaserEntity.class, cleanup).forEach(entity -> entity.discard());
+        server.getEntitiesOfClass(EmptySeatEntity.class, cleanup).forEach(entity -> entity.discard());
+        server.getEntitiesOfClass(HomeroomWatcherEntity.class, cleanup).forEach(entity -> entity.discard());
+        server.getEntitiesOfClass(ItemEntity.class, cleanup).forEach(entity -> entity.discard());
+        if (ox != Integer.MIN_VALUE && oy != Integer.MIN_VALUE && oz != Integer.MIN_VALUE) {
+            SchoolMapBuilder.build(server, new BlockPos(ox, oy, oz), player);
+        }
+        begin(player);
+    }
+
+    private static void summonStudentEchoes(ServerLevel server, Player player) {
+        Direction right = player.getDirection().getClockWise();
+        for (int i = -1; i <= 1; i++) {
+            BlockPos pos = player.blockPosition().relative(player.getDirection(), 3)
+                    .relative(right, i * 2);
+            HomeroomWatcherEntity student = ModEntities.HOMEROOM_WATCHER.create(server, EntitySpawnReason.TRIGGERED);
+            if (student == null) continue;
+            student.setPos(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D);
+            student.setYRot(player.getYRot() + 180.0F);
+            student.setYHeadRot(player.getYRot() + 180.0F);
+            student.setNoAi(true);
+            student.setPersistenceRequired();
+            server.addFreshEntity(student);
+        }
+    }
+
+    private static void replaceFlashlightWithLighter(Player player) {
+        boolean replaced = false;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack stack = player.getInventory().getItem(slot);
+            if (stack.is(ModItems.FLASHLIGHT)) {
+                player.getInventory().setItem(slot, new ItemStack(ModItems.LIGHTER));
+                replaced = true;
+                break;
+            }
+        }
+        if (!replaced) player.getInventory().add(new ItemStack(ModItems.LIGHTER));
     }
 
     private static int storedStart(Player player, String axis) {

@@ -2,7 +2,7 @@ name: Build Last Class Fabric Mod
 
 on:
   push:
-    branches: [main, horror-overhaul-404]
+    branches: [main, horror-overhaul-404, complete-memory-layer]
   workflow_dispatch:
 
 permissions:
@@ -50,6 +50,8 @@ jobs:
           cp patches/SchoolMapItem.java mod/src/main/java/kr/lastclass/item/SchoolMapItem.java
           cp patches/MemoryClueItem.java mod/src/main/java/kr/lastclass/item/MemoryClueItem.java
           cp patches/StoryKeyringItem.java mod/src/main/java/kr/lastclass/item/StoryKeyringItem.java
+          cp patches/MemoryLensItem.java mod/src/main/java/kr/lastclass/item/MemoryLensItem.java
+          cp patches/FlashlightItem.java mod/src/main/java/kr/lastclass/item/FlashlightItem.java
           cp patches/EmptySeatEntity.java mod/src/main/java/kr/lastclass/entity/EmptySeatEntity.java
           cp patches/HomeroomWatcherEntity.java mod/src/main/java/kr/lastclass/entity/HomeroomWatcherEntity.java
           cp patches/HallwayChaserEntity.java mod/src/main/java/kr/lastclass/entity/HallwayChaserEntity.java
@@ -82,6 +84,14 @@ jobs:
               "sealed_gate": "minecraft:block/iron_bars",
               "last_bell": "minecraft:block/iron_block",
               "final_seat": "minecraft:block/spruce_planks",
+              "past_floor": "minecraft:block/smooth_stone",
+              "past_cracked_floor": "minecraft:block/stone_bricks",
+              "past_wall": "minecraft:block/calcite",
+              "past_window": "minecraft:block/light_blue_stained_glass",
+              "past_desk": "minecraft:block/oak_planks",
+              "past_desk_top": "minecraft:block/oak_trapdoor",
+              "past_shelf": "minecraft:block/bookshelf",
+              "past_bell_stand": "minecraft:block/gold_block",
           }
           for name, texture in block_textures.items():
               (root / "blockstates").mkdir(parents=True, exist_ok=True)
@@ -118,6 +128,13 @@ jobs:
           lang = json.loads(lang_path.read_text(encoding="utf-8")) if lang_path.exists() else {}
           lang.update({
               "itemGroup.lastclass.story": "잔화: 마지막 종례",
+              "item.lastclass.flashlight": "휴대용 손전등",
+              "item.lastclass.cracked_glasses": "금이 간 안경",
+              "item.lastclass.lighter": "작은 라이터",
+              "item.lastclass.teacher_note": "녹아내린 명찰",
+              "item.lastclass.fire_report": "찌그러진 트로피",
+              "item.lastclass.bell_fragment": "종 조각",
+              "item.lastclass.old_keyring": "잠긴 옥상 열쇠",
               "item.lastclass.voice_cassette": "방송실 카세트",
               "item.lastclass.student_diary": "2학년 6반 일기",
               "item.lastclass.reply_letter": "보내지 못한 답장",
@@ -136,10 +153,39 @@ jobs:
               "block.lastclass.sealed_gate": "잠긴 별관 문",
               "block.lastclass.last_bell": "마지막 종",
               "block.lastclass.final_seat": "마지막 책상",
+              "block.lastclass.past_floor": "멀쩡한 복도 타일",
+              "block.lastclass.past_cracked_floor": "낡았지만 온전한 바닥 타일",
+              "block.lastclass.past_wall": "빛바랜 교실 회벽",
+              "block.lastclass.past_window": "맑은 교실 유리창",
+              "block.lastclass.past_desk": "사용감 있는 학생 책상",
+              "block.lastclass.past_desk_top": "학생 책상 상판",
+              "block.lastclass.past_shelf": "정돈된 도서 선반",
+              "block.lastclass.past_bell_stand": "빛나는 종 받침대",
               "entity.lastclass.hallway_chaser": "복도의 추격자"
           })
           lang_path.parent.mkdir(parents=True, exist_ok=True)
           lang_path.write_text(json.dumps(lang, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          recipe_dir = Path("mod/src/main/resources/data/lastclass/recipe")
+          recipe_dir.mkdir(parents=True, exist_ok=True)
+          story_recipes = {
+              "flashlight": ["minecraft:iron_ingot", "minecraft:glass_pane", "minecraft:redstone", "minecraft:torch"],
+              "cracked_glasses": ["minecraft:glass_pane", "minecraft:string", "minecraft:iron_nugget"],
+              "lighter": ["minecraft:flint", "minecraft:iron_ingot", "minecraft:fire_charge"],
+              "class_photo": ["minecraft:white_wool", "minecraft:string", "minecraft:water_bucket"],
+              "teacher_note": ["minecraft:iron_ingot", "minecraft:copper_ingot", "minecraft:paper"],
+              "fire_report": ["minecraft:gold_nugget", "minecraft:iron_nugget", "minecraft:paper"],
+              "student_diary": ["minecraft:book", "minecraft:charcoal", "minecraft:paper"],
+              "old_keyring": ["minecraft:tripwire_hook", "minecraft:iron_ingot", "minecraft:string"],
+              "bell_fragment": ["minecraft:gold_nugget", "minecraft:iron_nugget", "minecraft:echo_shard"],
+              "voice_cassette": ["minecraft:music_disc_13", "minecraft:redstone", "minecraft:iron_nugget"],
+              "reply_letter": ["minecraft:paper", "minecraft:ink_sac", "minecraft:feather"],
+              "last_photo": ["minecraft:paper", "minecraft:glass_pane", "minecraft:bone_meal"]
+          }
+          for item_name, ingredients in story_recipes.items():
+              recipe = {"type": "minecraft:crafting_shapeless", "ingredients": ingredients,
+                        "result": {"id": f"lastclass:{item_name}", "count": 1}}
+              (recipe_dir / f"{item_name}.json").write_text(
+                  json.dumps(recipe, ensure_ascii=False, indent=2), encoding="utf-8")
           print(f"Generated {len(block_textures)} mod-only block models and {len(item_textures)} story-item models.")
           PY
 
@@ -201,7 +247,7 @@ jobs:
           import json
           from pathlib import Path
           assets = Path("mod/src/main/resources/assets/lastclass")
-          required_blocks = ["school_floor","cracked_floor","school_wall","school_ceiling","charred_wall","cloudy_window","sealed_gate","last_bell","final_seat"]
+          required_blocks = ["school_floor","cracked_floor","school_wall","school_ceiling","charred_wall","cloudy_window","sealed_gate","last_bell","final_seat","past_floor","past_cracked_floor","past_wall","past_window","past_desk","past_desk_top","past_shelf","past_bell_stand"]
           for name in required_blocks:
               json.loads((assets / "blockstates" / f"{name}.json").read_text(encoding="utf-8"))
               json.loads((assets / "models" / "block" / f"{name}.json").read_text(encoding="utf-8"))
@@ -212,10 +258,13 @@ jobs:
           school = Path("mod/src/main/java/kr/lastclass/world/SchoolMapBuilder.java").read_text(encoding="utf-8")
           assert "Blocks.IRON_BARS" not in school and "ModBlocks.SEALED_GATE" in school
           assert "ModBlocks.LAST_BELL" in school
-          for name in ["class_desk","archive_shelf","sealed_gate","last_bell","final_seat"]:
+          for name in ["class_desk","archive_shelf","sealed_gate","last_bell","final_seat","past_desk","past_shelf","past_bell_stand"]:
               model = json.loads((assets / "models" / "block" / f"{name}.json").read_text(encoding="utf-8"))
               assert len(model.get("elements", [])) >= 2, f"{name} is not a multi-part model"
           assert (assets / "textures" / "entity" / "ash_chaser.png").exists()
+          assert (assets / "textures" / "entity" / "student_echo.png").exists()
+          for name in ["flashlight","cracked_glasses","lighter","teacher_note","fire_report","bell_fragment","old_keyring","student_diary","voice_cassette","reply_letter","last_photo"]:
+              assert (assets / "textures" / "item" / f"{name}.png").exists()
           print("Custom structures, multipart models, story items and ash-chaser skin validated.")
           PY
 
@@ -231,7 +280,14 @@ jobs:
           assert data["ingredients"] == ["minecraft:book", "minecraft:paper", "minecraft:ink_sac"]
           assert data["result"]["id"] == "lastclass:old_attendance_book"
           assert len(data["ingredients"]) == 3
-          print("Recipe schema valid: all 26.4 ingredients use item ID strings.")
+          for name in ["flashlight","cracked_glasses","lighter","class_photo","teacher_note",
+                       "fire_report","student_diary","old_keyring","bell_fragment","voice_cassette",
+                       "reply_letter","last_photo"]:
+              data = json.loads((recipe_path.parent / f"{name}.json").read_text(encoding="utf-8"))
+              assert data["type"] == "minecraft:crafting_shapeless"
+              assert data["result"]["id"] == f"lastclass:{name}"
+              assert len(data["ingredients"]) >= 3
+          print("Recipe schema valid: start book plus every story tool and clue has a 26.4 recipe.")
           PY
 
       - name: Build mod

@@ -29,6 +29,15 @@ public final class ModBlocks {
     public static final Block LAST_BELL = register("last_bell", p -> new Block(p), MapColor.METAL, 5.0F);
     public static final Block FINAL_SEAT = register("final_seat", p -> new Block(p), MapColor.WOOD, 2.0F);
 
+    public static final Block PAST_FLOOR = register("past_floor", p -> new Block(p), MapColor.SAND, 2.0F);
+    public static final Block PAST_CRACKED_FLOOR = register("past_cracked_floor", p -> new Block(p), MapColor.SAND, 1.8F);
+    public static final Block PAST_WALL = register("past_wall", p -> new Block(p), MapColor.COLOR_YELLOW, 3.0F);
+    public static final Block PAST_WINDOW = register("past_window", p -> new Block(p), MapColor.COLOR_LIGHT_BLUE, 0.3F);
+    public static final Block PAST_DESK = register("past_desk", p -> new Block(p), MapColor.WOOD, 2.0F);
+    public static final Block PAST_DESK_TOP = register("past_desk_top", p -> new Block(p), MapColor.WOOD, 1.5F);
+    public static final Block PAST_SHELF = register("past_shelf", p -> new Block(p), MapColor.WOOD, 2.0F);
+    public static final Block PAST_BELL_STAND = register("past_bell_stand", p -> new Block(p), MapColor.METAL, 3.0F);
+
     private static Block register(String name, Function<BlockBehaviour.Properties, Block> factory,
                                   MapColor color, float strength) {
         ResourceKey<Block> blockKey = ResourceKey.create(Registries.BLOCK, LastClass.id(name));

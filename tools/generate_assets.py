@@ -15,11 +15,13 @@ for p in (TEX, MODELS, ITEMS, BLOCKSTATES, ROOT / "items", ROOT / "textures" / "
 
 def png(path, pixels):
     h, w = len(pixels), len(pixels[0])
+    channels = len(pixels[0][0])
+    color_type = 6 if channels == 4 else 2
     raw = b"".join(b"\0" + bytes(c for px in row for c in px) for row in pixels)
     def chunk(tag, data):
         return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xffffffff)
     data = b"\x89PNG\r\n\x1a\n"
-    data += chunk(b"IHDR", struct.pack(">2I5B", w, h, 8, 2, 0, 0, 0))
+    data += chunk(b"IHDR", struct.pack(">2I5B", w, h, 8, color_type, 0, 0, 0))
     data += chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
     path.write_bytes(data)
 
@@ -68,6 +70,13 @@ texture("seat_fabric", (41,42,40), [(92,31,25),(19,20,20)], "ash")
 texture("chalkboard", (27,43,39), [(67,77,67),(12,18,17)], "chalk")
 texture("burnt_paper", (103,76,48), [(40,31,26),(170,121,62)], "ash")
 texture("ember_ash", (35,30,27), [(138,57,26),(231,112,36)], "ash")
+
+texture("past_floor_tile", (137,128,109), [(176,165,143),(102,96,85)], "tile")
+texture("past_wall_plaster", (184,174,151), [(218,209,187),(144,134,112)], "plaster")
+texture("past_window_glass", (91,132,142), [(137,168,173),(61,94,104)], "plaster")
+texture("past_desk_wood", (112,78,48), [(158,117,73),(77,54,39)], "wood")
+texture("past_shelf_wood", (96,65,42), [(141,99,61),(63,43,32)], "wood")
+texture("past_bell_brass", (157,125,62), [(205,173,93),(92,71,39)], "metal")
 
 def face(tex):
     return {"texture": f"#{tex}"}
@@ -123,7 +132,25 @@ custom_model("final_seat",{"fabric":"seat_fabric","wood":"desk_rotten"},[
  element([2,0,11],[4,8,13],"wood"),element([12,0,11],[14,8,13],"wood"),
  element([2,7,3],[14,9,13],"fabric"),element([2,9,11],[14,16,13],"fabric")])
 
-names=["school_floor","cracked_floor","school_wall","school_ceiling","charred_wall","ash_web","cloudy_window","class_desk","desk_top","archive_shelf","bell_stand","sealed_gate","last_bell","final_seat"]
+cube_model("past_floor","past_floor_tile")
+cube_model("past_cracked_floor","past_floor_tile")
+cube_model("past_wall","past_wall_plaster")
+cube_model("past_window","past_window_glass")
+custom_model("past_desk",{"wood":"past_desk_wood"},[
+ element([2,11,2],[14,13,14],"wood"),
+ element([3,0,3],[5,11,5],"wood"), element([11,0,3],[13,11,5],"wood"),
+ element([3,0,11],[5,11,13],"wood"), element([11,0,11],[13,11,13],"wood")])
+custom_model("past_desk_top",{"wood":"past_desk_wood"},[
+ element([0,0,0],[16,3,16],"wood")])
+custom_model("past_shelf",{"wood":"past_shelf_wood"},[
+ element([1,0,2],[3,16,14],"wood"),element([13,0,2],[15,16,14],"wood"),
+ element([3,1,2],[13,3,14],"wood"),element([3,7,2],[13,9,14],"wood"),
+ element([3,13,2],[13,15,14],"wood")])
+custom_model("past_bell_stand",{"metal":"past_bell_brass"},[
+ element([4,0,4],[12,2,12],"metal"),element([6,2,6],[10,13,10],"metal"),
+ element([3,13,3],[13,15,13],"metal")])
+
+names=["school_floor","cracked_floor","school_wall","school_ceiling","charred_wall","ash_web","cloudy_window","class_desk","desk_top","archive_shelf","bell_stand","sealed_gate","last_bell","final_seat","past_floor","past_cracked_floor","past_wall","past_window","past_desk","past_desk_top","past_shelf","past_bell_stand"]
 for name in names:
     (BLOCKSTATES/f"{name}.json").write_text(json.dumps({"variants":{"":{"model":f"lastclass:block/{name}"}}},indent=2),encoding="utf-8")
     (ITEMS/f"{name}.json").write_text(json.dumps({"parent":f"lastclass:block/{name}"},indent=2),encoding="utf-8")
@@ -178,6 +205,14 @@ lang.update({
  "block.lastclass.sealed_gate":"붉게 녹슨 방화문",
  "block.lastclass.last_bell":"청동 학교 종",
  "block.lastclass.final_seat":"검게 그을린 마지막 책상",
+ "block.lastclass.past_floor":"멀쩡한 복도 타일",
+ "block.lastclass.past_cracked_floor":"낡았지만 온전한 바닥 타일",
+ "block.lastclass.past_wall":"빛바랜 교실 회벽",
+ "block.lastclass.past_window":"맑은 교실 유리창",
+ "block.lastclass.past_desk":"사용감 있는 학생 책상",
+ "block.lastclass.past_desk_top":"학생 책상 상판",
+ "block.lastclass.past_shelf":"정돈된 도서 선반",
+ "block.lastclass.past_bell_stand":"빛나는 종 받침대",
  "entity.lastclass.hallway_chaser":"재의 형체",
  "item.lastclass.class_photo":"젖은 손수건",
  "item.lastclass.teacher_note":"녹아내린 명찰",
@@ -189,4 +224,112 @@ lang.update({
  "item.lastclass.last_photo":"녹아내린 학생증"
 })
 lang_path.write_text(json.dumps(lang,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-print("Generated original pixel textures, custom geometry models and ash-chaser skin.")
+
+# Compact transparent inventory icons for story tools and relics.
+ITEM_TEX = ROOT / "textures" / "item"
+ITEM_TEX.mkdir(parents=True, exist_ok=True)
+
+def icon_canvas():
+    return [[(0, 0, 0, 0) for _ in range(16)] for _ in range(16)]
+
+def put_icon(name, draw):
+    canvas = icon_canvas()
+    draw(canvas)
+    png(ITEM_TEX / f"{name}.png", canvas)
+    (ITEMS / f"{name}.json").write_text(json.dumps({
+        "parent": "minecraft:item/generated",
+        "textures": {"layer0": f"lastclass:item/{name}"}
+    }, indent=2), encoding="utf-8")
+    (ROOT / "items" / f"{name}.json").write_text(json.dumps({
+        "model": {"type": "minecraft:model", "model": f"lastclass:item/{name}"}
+    }, indent=2), encoding="utf-8")
+
+def flashlight_icon(p):
+    for y in range(4, 14):
+        for x in range(6, 10):
+            p[y][x] = (45, 48, 52, 255)
+    for x in range(5, 11):
+        p[4][x] = (130, 137, 142, 255)
+        p[13][x] = (22, 24, 28, 255)
+    for y in range(1, 4):
+        for x in range(5, 11):
+            p[y][x] = (202, 190, 130, 255)
+    p[2][7] = (255, 246, 184, 255)
+    for y in range(8, 12):
+        p[y][8] = (102, 108, 111, 255)
+
+def glasses_icon(p):
+    for x in range(2, 7):
+        p[6][x] = p[10][x] = (145, 153, 160, 255)
+        p[7][x] = p[9][x] = (145, 153, 160, 255)
+    for x in range(9, 14):
+        p[6][x] = p[10][x] = (145, 153, 160, 255)
+        p[7][x] = p[9][x] = (145, 153, 160, 255)
+    for x in (2, 6, 9, 13):
+        p[8][x] = (145, 153, 160, 255)
+    p[8][7] = p[8][8] = (145, 153, 160, 255)
+    for x, y in [(7,5),(8,6),(7,7),(8,8),(9,9),(8,10)]:
+        p[y][x] = (165, 45, 37, 255)
+
+def lighter_icon(p):
+    for y in range(5, 14):
+        for x in range(5, 11):
+            p[y][x] = (84, 91, 98, 255)
+    for x in range(5, 11):
+        p[5][x] = (178, 184, 188, 255)
+        p[13][x] = (36, 40, 43, 255)
+    for y in range(2, 5):
+        for x in range(7, 10):
+            p[y][x] = (164, 168, 171, 255)
+    p[1][8] = (245, 178, 50, 255)
+    p[2][7] = (232, 104, 32, 255)
+    p[2][8] = (255, 216, 77, 255)
+    p[3][8] = (248, 137, 42, 255)
+
+def simple_relic(name, base, accent):
+    def draw(p):
+        for y in range(3, 14):
+            for x in range(4, 12):
+                p[y][x] = (*base, 255)
+        for x in range(4, 12):
+            p[3][x] = (*accent, 255)
+            p[13][x] = (*accent, 255)
+    put_icon(name, draw)
+
+put_icon("flashlight", flashlight_icon)
+put_icon("cracked_glasses", glasses_icon)
+put_icon("lighter", lighter_icon)
+simple_relic("teacher_note", (117, 87, 61), (195, 151, 94))
+simple_relic("fire_report", (108, 102, 94), (193, 151, 63))
+simple_relic("bell_fragment", (105, 77, 42), (191, 145, 68))
+simple_relic("old_keyring", (111, 112, 113), (201, 166, 85))
+simple_relic("student_diary", (91, 54, 39), (173, 130, 78))
+simple_relic("voice_cassette", (46, 48, 50), (172, 65, 48))
+simple_relic("reply_letter", (192, 178, 145), (115, 80, 54))
+simple_relic("last_photo", (77, 82, 89), (192, 165, 109))
+
+# Student uniform atlas for the ending reveal.
+student = [[(22, 22, 25) for _ in range(64)] for _ in range(64)]
+for y in range(8, 16):
+    for x in range(8, 16):
+        student[y][x] = (183, 151, 127) if y >= 11 else (31, 29, 31)
+for x in (10, 13):
+    student[12][x] = (25, 25, 28)
+student[14][11] = student[14][12] = (109, 66, 61)
+for y in range(20, 32):
+    for x in range(20, 28):
+        student[y][x] = (174, 177, 177)
+for y in range(20, 32):
+    student[y][23] = student[y][24] = (41, 64, 91)
+for y in range(32, 44):
+    for x in range(4, 8):
+        student[y][x] = (39, 44, 54)
+for y in range(32, 44):
+    for x in range(20, 24):
+        student[y][x] = (39, 44, 54)
+for y in range(20, 32):
+    for x in range(44, 48):
+        student[y][x] = (169, 173, 174) if y < 29 else (183, 151, 127)
+png(ROOT / "textures" / "entity" / "student_echo.png", student)
+
+print("Generated original pixel textures, custom geometry models, story tools and student echo skin.")
