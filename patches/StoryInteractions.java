@@ -12,8 +12,8 @@ public final class StoryInteractions {
         BlockEvents.USE_ITEM_ON.register((stack, state, level, pos, player, hand, hit) -> {
             if (!state.is(ModBlocks.SEALED_GATE)) return null;
             if (!stack.is(ModItems.OLD_KEYRING)) {
-                player.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                        "§8이 잠금장치는 오래된 열쇠고리로만 열 수 있다."), true);
+                player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                        "§8이 잠금장치는 오래된 열쇠고리로만 열 수 있다."));
                 return InteractionResult.SUCCESS;
             }
             if (level.isClientSide()) return InteractionResult.SUCCESS;
