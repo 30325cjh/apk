@@ -142,6 +142,9 @@ jobs:
           print(f"Generated {len(block_textures)} mod-only block models and {len(item_textures)} story-item models.")
           PY
 
+      - name: Generate original horror art assets
+        run: python3 tools/generate_assets.py
+
       - name: Match Fabric API version to Dawn client
         shell: bash
         run: |
