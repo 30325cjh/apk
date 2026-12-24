@@ -89,6 +89,17 @@ public final class DebugVariableStore {
         clearCandidates(context);
     }
 
+    public static synchronized void remove(Context context, String name) {
+        JSONArray old = getAll(context);
+        JSONArray next = new JSONArray();
+        for (int i = 0; i < old.length(); i++) {
+            JSONObject row = old.optJSONObject(i);
+            if (row != null && !row.optString("name").equals(name)) next.put(row);
+        }
+        prefs(context).edit().putString(VARIABLES, next.toString()).apply();
+        clearCandidates(context);
+    }
+
     public static synchronized void clearCandidates(Context context) {
         prefs(context).edit().remove(CANDIDATES).apply();
     }
