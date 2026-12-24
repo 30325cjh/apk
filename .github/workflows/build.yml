@@ -35,6 +35,8 @@ jobs:
           xz --test LastClass_Fabric_26.4_Source.tar.xz
           mkdir -p mod
           tar -xJf LastClass_Fabric_26.4_Source.tar.xz -C mod
+          mkdir -p mod/src/client/java/kr/lastclass/client
+          cp patches/LastClassClient.java mod/src/client/java/kr/lastclass/client/LastClassClient.java
 
       - name: Build mod
         run: gradle --no-daemon -p mod clean build

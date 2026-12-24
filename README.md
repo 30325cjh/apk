@@ -17,7 +17,7 @@ A story-driven exploration mod about an abandoned school, distorted memories, an
 3. Download the **lastclass-fabric-26.4** artifact.
 4. Put the JAR in the Minecraft `mods` folder with Fabric Loader and the matching Fabric API.
 
-The source archive is stored as six Base64 chunks in `modsrc/`. The workflow reassembles it and checks its exact SHA-256 before building.
+The source archive is stored as six Base64 chunks in `modsrc/`. The workflow reassembles and checks its SHA-256, then overlays the 26.4 client registry import fix from `patches/LastClassClient.java` before building.
 
 ## Requirements
 - Minecraft Java Edition 26.4.1
@@ -30,7 +30,9 @@ The source archive is stored as six Base64 chunks in `modsrc/`. The workflow rea
 cat modsrc/lastclass-00.b64 modsrc/lastclass-01.b64 modsrc/lastclass-02.b64 modsrc/lastclass-03.b64 modsrc/lastclass-04.b64 modsrc/lastclass-05.b64 | base64 -d > LastClass_Fabric_26.4_Source.tar.xz
 xz -t LastClass_Fabric_26.4_Source.tar.xz
 mkdir mod && tar -xJf LastClass_Fabric_26.4_Source.tar.xz -C mod
+mkdir -p mod/src/client/java/kr/lastclass/client
+cp patches/LastClassClient.java mod/src/client/java/kr/lastclass/client/LastClassClient.java
 gradle --no-daemon -p mod clean build
 ```
 
-This is an early playable story build; it is not a full custom world download or a polished, multi-region campaign. Back up worlds before testing.
+This is a first playable story scenario, not a polished multi-region campaign. Back up worlds before testing.
