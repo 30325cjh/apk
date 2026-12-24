@@ -94,7 +94,7 @@ public final class AshChaserModel extends EntityModel<SpecterRenderState> {
                 PartPose.offset(-2, 15, 0));
 
         root.addOrReplaceChild("spine",
-                CubeListBuilder.create().texOffs(0, 48)
+                CubeListBuilder.create().texOffs(0, 40)
                         .addBox(-1, -3, 1, 2, 21, 2)
                         .addBox(-3, 0, 2, 2, 3, 3)
                         .addBox(1, 4, 2, 3, 3, 3)
