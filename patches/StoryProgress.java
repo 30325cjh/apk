@@ -223,7 +223,20 @@ public final class StoryProgress {
         player.sendSystemMessage(Component.literal("§8손전등의 불빛이 꺼진다. 손에 남은 것은 작은 라이터 하나뿐이다."));
         player.sendSystemMessage(Component.literal("§c새드엔딩: 404호 §7— 종은 꺼지지 않았고, 출석은 끝나지 않았다."));
         player.sendSystemMessage(Component.literal("§8눈을 뜨자 1층 현관이다. 정문은 다시 닫혀 있다. 운동장에는 네 발자국만 남아 있다."));
+        int sx = storedStart(player, "x"), sy = storedStart(player, "y"), sz = storedStart(player, "z");
+        if (sx != Integer.MIN_VALUE && sy != Integer.MIN_VALUE && sz != Integer.MIN_VALUE) {
+            player.teleportTo(sx + 0.5D, sy, sz + 0.5D);
+        }
         player.sendSystemMessage(Component.literal("§8━━━━━━━━ §7다시, 첫 번째 밤 §8━━━━━━━━"));
+    }
+
+    private static int storedStart(Player player, String axis) {
+        String prefix = "404_start_" + axis + "=";
+        return player.entityTags().stream().filter(tag -> tag.startsWith(prefix)).findFirst()
+                .map(tag -> {
+                    try { return Integer.parseInt(tag.substring(prefix.length())); }
+                    catch (NumberFormatException ignored) { return Integer.MIN_VALUE; }
+                }).orElse(Integer.MIN_VALUE);
     }
 
     private StoryProgress() { }
