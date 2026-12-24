@@ -37,6 +37,7 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.HashMap;
@@ -335,14 +336,14 @@ public class OverlayService extends Service {
                 addHistory("user", text + "\n[최근 GG 상태] " + scanContext);
                 addHistory("model", plan.toString());
                 String finalAction = action;
-                runOnUiThread(() -> {
+                main.post(() -> {
                     append("Gemini", message);
                     connectionStatus.setText(finalAction.equals("search") || finalAction.equals("refine")
                             ? "검색 명령 전송됨" : "대기 중");
                     sendButton.setEnabled(true);
                 });
             } catch (Exception e) {
-                runOnUiThread(() -> {
+                main.post(() -> {
                     append("시스템", e.getMessage() == null ? "Gemini 요청에 실패했어." : e.getMessage());
                     connectionStatus.setText("Gemini 연결 실패");
                     sendButton.setEnabled(true);
