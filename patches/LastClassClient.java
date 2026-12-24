@@ -17,7 +17,7 @@ public final class LastClassClient implements ClientModInitializer {
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.EMPTY_SEAT,
                 context -> new SpecterRenderer<>(context, LastClass.id("textures/entity/empty_seat.png"), 0.32F));
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.HOMEROOM_WATCHER,
-                context -> new SpecterRenderer<>(context, LastClass.id("textures/entity/homeroom_watcher.png"), 0.42F));
+                context -> new SpecterRenderer<>(context, LastClass.id("textures/entity/student_echo.png"), 0.42F));
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.HALLWAY_CHASER,
                 context -> new SpecterRenderer<>(context, LastClass.id("textures/entity/ash_chaser.png"), 0.48F));
     }
