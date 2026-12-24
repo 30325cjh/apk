@@ -336,8 +336,9 @@ public class OverlayService extends Service {
                 addHistory("user", text + "\n[최근 GG 상태] " + scanContext);
                 addHistory("model", plan.toString());
                 String finalAction = action;
+                String finalMessage = message;
                 main.post(() -> {
-                    append("Gemini", message);
+                    append("Gemini", finalMessage);
                     connectionStatus.setText(finalAction.equals("search") || finalAction.equals("refine")
                             ? "검색 명령 전송됨" : "대기 중");
                     sendButton.setEnabled(true);
