@@ -3,8 +3,11 @@ package kr.lastclass.client;
 import kr.lastclass.LastClass;
 import kr.lastclass.ModEntities;
 import kr.lastclass.client.model.SpecterModel;
+import kr.lastclass.client.model.AshChaserModel;
+import kr.lastclass.client.model.AshChaserModelLayers;
 import kr.lastclass.client.model.SpecterModelLayers;
 import kr.lastclass.client.renderer.SpecterRenderer;
+import kr.lastclass.client.renderer.AshChaserRenderer;
 import net.fabricmc.api.ClientModInitializer;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.renderer.entity.EntityRenderers;
@@ -17,12 +20,13 @@ public final class LastClassClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ModelLayerRegistry.registerModelLayer(SpecterModelLayers.MAIN, SpecterModel::createLayer);
+        ModelLayerRegistry.registerModelLayer(AshChaserModelLayers.MAIN, AshChaserModel::createLayer);
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.EMPTY_SEAT,
                 context -> new SpecterRenderer<>(context, LastClass.id("textures/entity/empty_seat.png"), 0.32F));
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.HOMEROOM_WATCHER,
                 context -> new SpecterRenderer<>(context, LastClass.id("textures/entity/student_echo.png"), 0.42F));
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.HALLWAY_CHASER,
-                context -> new SpecterRenderer<>(context, LastClass.id("textures/entity/ash_chaser.png"), 0.48F));
+                AshChaserRenderer::new);
 
         // 26.4 HUD element: a brief crimson veil during the final blackout.
         HudElementRegistry.addLast(LastClass.id("red_memory_flash"), graphics -> {

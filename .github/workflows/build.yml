@@ -2,7 +2,7 @@ name: Build Last Class Fabric Mod
 
 on:
   push:
-    branches: [main, horror-overhaul-404, complete-memory-layer]
+    branches: [main, horror-overhaul-404, complete-memory-layer, ash-chaser-geometry]
   workflow_dispatch:
 
 permissions:
@@ -56,6 +56,9 @@ jobs:
           cp patches/HomeroomWatcherEntity.java mod/src/main/java/kr/lastclass/entity/HomeroomWatcherEntity.java
           cp patches/HallwayChaserEntity.java mod/src/main/java/kr/lastclass/entity/HallwayChaserEntity.java
           cp patches/LastClassClient.java mod/src/client/java/kr/lastclass/client/LastClassClient.java
+          cp patches/AshChaserModel.java mod/src/client/java/kr/lastclass/client/model/AshChaserModel.java
+          cp patches/AshChaserModelLayers.java mod/src/client/java/kr/lastclass/client/model/AshChaserModelLayers.java
+          cp patches/AshChaserRenderer.java mod/src/client/java/kr/lastclass/client/renderer/AshChaserRenderer.java
           mkdir -p mod/src/main/resources/data/lastclass/recipe
           cp patches/old_attendance_book.json mod/src/main/resources/data/lastclass/recipe/old_attendance_book.json
           mkdir -p mod/src/main/resources/assets/lastclass/textures/item
