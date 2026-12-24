@@ -36,30 +36,111 @@ jobs:
           mkdir -p mod
           tar -xJf LastClass_Fabric_26.4_Source.tar.xz -C mod
           mkdir -p mod/src/client/java/kr/lastclass/client
-          cp patches/LastClassClient.java mod/src/client/java/kr/lastclass/client/LastClassClient.java
-          mkdir -p mod/src/main/java/kr/lastclass/story
-          mkdir -p mod/src/main/java/kr/lastclass/world
-          mkdir -p mod/src/main/java/kr/lastclass/item
-          mkdir -p mod/src/main/java/kr/lastclass/entity
+          mkdir -p mod/src/main/java/kr/lastclass/story mod/src/main/java/kr/lastclass/world
+          mkdir -p mod/src/main/java/kr/lastclass/item mod/src/main/java/kr/lastclass/entity
+          cp patches/LastClass.java mod/src/main/java/kr/lastclass/LastClass.java
+          cp patches/ModItems.java mod/src/main/java/kr/lastclass/ModItems.java
+          cp patches/ModEntities.java mod/src/main/java/kr/lastclass/ModEntities.java
+          cp patches/ModBlocks.java mod/src/main/java/kr/lastclass/ModBlocks.java
+          cp patches/StoryInteractions.java mod/src/main/java/kr/lastclass/StoryInteractions.java
           cp patches/StoryProgress.java mod/src/main/java/kr/lastclass/story/StoryProgress.java
           cp patches/SchoolMapBuilder.java mod/src/main/java/kr/lastclass/world/SchoolMapBuilder.java
+          cp patches/PostBellBuilder.java mod/src/main/java/kr/lastclass/world/PostBellBuilder.java
           cp patches/SchoolMapItem.java mod/src/main/java/kr/lastclass/item/SchoolMapItem.java
+          cp patches/MemoryClueItem.java mod/src/main/java/kr/lastclass/item/MemoryClueItem.java
+          cp patches/StoryKeyringItem.java mod/src/main/java/kr/lastclass/item/StoryKeyringItem.java
           cp patches/EmptySeatEntity.java mod/src/main/java/kr/lastclass/entity/EmptySeatEntity.java
           cp patches/HomeroomWatcherEntity.java mod/src/main/java/kr/lastclass/entity/HomeroomWatcherEntity.java
+          cp patches/HallwayChaserEntity.java mod/src/main/java/kr/lastclass/entity/HallwayChaserEntity.java
+          cp patches/LastClassClient.java mod/src/client/java/kr/lastclass/client/LastClassClient.java
           mkdir -p mod/src/main/resources/data/lastclass/recipe
           cp patches/old_attendance_book.json mod/src/main/resources/data/lastclass/recipe/old_attendance_book.json
+          mkdir -p mod/src/main/resources/assets/lastclass/textures/item
+          base64 --decode assets/class_photo_64.b64 > mod/src/main/resources/assets/lastclass/textures/item/class_photo.png
 
-      - name: Inspect extracted resources and block patterns
+      - name: Generate mod block and item assets
         shell: bash
         run: |
-          echo "=== RESOURCE FILES ==="
-          find mod/src/main/resources -type f | sort
-          echo "=== MAIN RESOURCE JSON AND BUILD FILES ==="
-          for file in mod/build.gradle mod/settings.gradle mod/src/main/resources/fabric.mod.json; do
-            if [ -f "$file" ]; then echo "===== $file ====="; cat "$file"; fi
-          done
-          echo "=== BLOCK-RELATED CODE ==="
-          grep -R -nE 'BlockBehaviour|new Block|BuiltInRegistries.BLOCK|CreativeModeTab|FabricItemGroup|onUse|useItemOn' mod/src/main/java || true
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("mod/src/main/resources/assets/lastclass")
+          block_textures = {
+              "school_floor": "minecraft:block/polished_andesite",
+              "cracked_floor": "minecraft:block/cracked_stone_bricks",
+              "school_wall": "minecraft:block/bricks",
+              "school_ceiling": "minecraft:block/deepslate_tiles",
+              "charred_wall": "minecraft:block/blackstone",
+              "ash_web": "minecraft:block/cobweb",
+              "cloudy_window": "minecraft:block/gray_stained_glass",
+              "class_desk": "minecraft:block/spruce_planks",
+              "desk_top": "minecraft:block/spruce_trapdoor",
+              "archive_shelf": "minecraft:block/bookshelf",
+              "bell_stand": "minecraft:block/chiseled_stone_bricks",
+              "sealed_gate": "minecraft:block/iron_bars",
+              "last_bell": "minecraft:block/iron_block",
+              "final_seat": "minecraft:block/spruce_planks",
+          }
+          for name, texture in block_textures.items():
+              (root / "blockstates").mkdir(parents=True, exist_ok=True)
+              (root / "models" / "block").mkdir(parents=True, exist_ok=True)
+              (root / "models" / "item").mkdir(parents=True, exist_ok=True)
+              (root / "items").mkdir(parents=True, exist_ok=True)
+              (root / "blockstates" / f"{name}.json").write_text(
+                  json.dumps({"variants": {"": {"model": f"lastclass:block/{name}"}}}, ensure_ascii=False, indent=2),
+                  encoding="utf-8")
+              (root / "models" / "block" / f"{name}.json").write_text(
+                  json.dumps({"parent": "minecraft:block/cube_all", "textures": {"all": texture}}, indent=2),
+                  encoding="utf-8")
+              (root / "models" / "item" / f"{name}.json").write_text(
+                  json.dumps({"parent": f"lastclass:block/{name}"}, indent=2), encoding="utf-8")
+              (root / "items" / f"{name}.json").write_text(
+                  json.dumps({"model": {"type": "minecraft:model", "model": f"lastclass:block/{name}"}}, indent=2),
+                  encoding="utf-8")
+
+          item_textures = {
+              "voice_cassette": "minecraft:item/music_disc_13",
+              "student_diary": "minecraft:item/writable_book",
+              "reply_letter": "minecraft:item/paper",
+              "last_photo": "lastclass:item/class_photo",
+          }
+          for name, texture in item_textures.items():
+              (root / "models" / "item" / f"{name}.json").write_text(
+                  json.dumps({"parent": "minecraft:item/generated", "textures": {"layer0": texture}}, indent=2),
+                  encoding="utf-8")
+              (root / "items" / f"{name}.json").write_text(
+                  json.dumps({"model": {"type": "minecraft:model", "model": f"lastclass:item/{name}"}}, indent=2),
+                  encoding="utf-8")
+
+          lang_path = root / "lang" / "ko_kr.json"
+          lang = json.loads(lang_path.read_text(encoding="utf-8")) if lang_path.exists() else {}
+          lang.update({
+              "itemGroup.lastclass.story": "잔화: 마지막 종례",
+              "item.lastclass.voice_cassette": "방송실 카세트",
+              "item.lastclass.student_diary": "2학년 6반 일기",
+              "item.lastclass.reply_letter": "보내지 못한 답장",
+              "item.lastclass.last_photo": "마지막 단체 사진",
+              "block.lastclass.school_floor": "폐교 바닥",
+              "block.lastclass.cracked_floor": "갈라진 복도 바닥",
+              "block.lastclass.school_wall": "폐교 교실 벽",
+              "block.lastclass.school_ceiling": "폐교 천장",
+              "block.lastclass.charred_wall": "그을린 별관 벽",
+              "block.lastclass.ash_web": "재가 엉긴 벽",
+              "block.lastclass.cloudy_window": "뿌연 창문",
+              "block.lastclass.class_desk": "낡은 책상",
+              "block.lastclass.desk_top": "책상 상판",
+              "block.lastclass.archive_shelf": "기록 보관 선반",
+              "block.lastclass.bell_stand": "종 받침대",
+              "block.lastclass.sealed_gate": "잠긴 별관 문",
+              "block.lastclass.last_bell": "마지막 종",
+              "block.lastclass.final_seat": "마지막 책상",
+              "entity.lastclass.hallway_chaser": "복도의 추격자"
+          })
+          lang_path.parent.mkdir(parents=True, exist_ok=True)
+          lang_path.write_text(json.dumps(lang, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          print(f"Generated {len(block_textures)} mod-only block models and {len(item_textures)} story-item models.")
+          PY
 
       - name: Match Fabric API version to Dawn client
         shell: bash
@@ -90,6 +171,27 @@ jobs:
             exit 1
           fi
 
+      - name: Verify custom structure and story assets
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          assets = Path("mod/src/main/resources/assets/lastclass")
+          required_blocks = ["school_floor","cracked_floor","school_wall","school_ceiling","charred_wall","cloudy_window","sealed_gate","last_bell","final_seat"]
+          for name in required_blocks:
+              json.loads((assets / "blockstates" / f"{name}.json").read_text(encoding="utf-8"))
+              json.loads((assets / "models" / "block" / f"{name}.json").read_text(encoding="utf-8"))
+          for name in ["voice_cassette","student_diary","reply_letter","last_photo"]:
+              json.loads((assets / "items" / f"{name}.json").read_text(encoding="utf-8"))
+          photo = assets / "textures" / "item" / "class_photo.png"
+          assert photo.exists() and photo.stat().st_size > 1000
+          school = Path("mod/src/main/java/kr/lastclass/world/SchoolMapBuilder.java").read_text(encoding="utf-8")
+          assert "Blocks.IRON_BARS" not in school and "ModBlocks.SEALED_GATE" in school
+          assert "ModBlocks.LAST_BELL" in school
+          print("Custom structure blocks, story items and class photo assets validated.")
+          PY
+
       - name: Verify Minecraft 26.4 recipe schema
         shell: bash
         run: |
@@ -115,7 +217,10 @@ jobs:
           test -n "$JAR"
           jar tf "$JAR" | grep -Fx 'data/lastclass/recipe/old_attendance_book.json'
           unzip -p "$JAR" data/lastclass/recipe/old_attendance_book.json | python3 -c 'import json,sys; d=json.load(sys.stdin); assert all(isinstance(x,str) for x in d["ingredients"]); assert d["result"]["id"] == "lastclass:old_attendance_book"'
-          echo "Packaged recipe validated in $JAR"
+          jar tf "$JAR" | grep -Fx 'assets/lastclass/blockstates/last_bell.json'
+          jar tf "$JAR" | grep -Fx 'assets/lastclass/textures/item/class_photo.png'
+          jar tf "$JAR" | grep -Fx 'kr/lastclass/entity/HallwayChaserEntity.class'
+          echo "Packaged recipe, custom blocks, class photo and chase entity validated in $JAR"
 
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
