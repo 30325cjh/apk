@@ -2,7 +2,7 @@ name: Build Last Class Fabric Mod
 
 on:
   push:
-    branches: [main]
+    branches: [main, horror-overhaul-404]
   workflow_dispatch:
 
 permissions:
@@ -192,7 +192,11 @@ jobs:
           school = Path("mod/src/main/java/kr/lastclass/world/SchoolMapBuilder.java").read_text(encoding="utf-8")
           assert "Blocks.IRON_BARS" not in school and "ModBlocks.SEALED_GATE" in school
           assert "ModBlocks.LAST_BELL" in school
-          print("Custom structure blocks, story items and class photo assets validated.")
+          for name in ["class_desk","archive_shelf","sealed_gate","last_bell","final_seat"]:
+              model = json.loads((assets / "models" / "block" / f"{name}.json").read_text(encoding="utf-8"))
+              assert len(model.get("elements", [])) >= 2, f"{name} is not a multi-part model"
+          assert (assets / "textures" / "entity" / "ash_chaser.png").exists()
+          print("Custom structures, multipart models, story items and ash-chaser skin validated.")
           PY
 
       - name: Verify Minecraft 26.4 recipe schema
@@ -223,6 +227,7 @@ jobs:
           jar tf "$JAR" | grep -Fx 'assets/lastclass/blockstates/last_bell.json'
           jar tf "$JAR" | grep -Fx 'assets/lastclass/textures/item/class_photo.png'
           jar tf "$JAR" | grep -Fx 'kr/lastclass/entity/HallwayChaserEntity.class'
+          jar tf "$JAR" | grep -Fx 'assets/lastclass/textures/entity/ash_chaser.png'
           echo "Packaged recipe, custom blocks, class photo and chase entity validated in $JAR"
 
       - name: Upload mod JAR
