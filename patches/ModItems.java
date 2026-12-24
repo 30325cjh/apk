@@ -5,7 +5,7 @@ import kr.lastclass.item.MemoryClueItem;
 import kr.lastclass.item.SchoolMapItem;
 import kr.lastclass.item.StoryKeyringItem;
 import kr.lastclass.story.StoryProgress;
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -61,7 +61,7 @@ public final class ModItems {
             ResourceKey.create(Registries.CREATIVE_MODE_TAB, LastClass.id("story"));
     private static final CreativeModeTab STORY_TAB = Registry.register(
             BuiltInRegistries.CREATIVE_MODE_TAB, TAB_KEY,
-            FabricItemGroup.builder()
+            FabricCreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.lastclass.story"))
                     .icon(() -> new ItemStack(OLD_ATTENDANCE_BOOK))
                     .displayItems((parameters, output) -> {
