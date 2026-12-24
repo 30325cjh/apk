@@ -15,9 +15,9 @@ import java.util.function.Function;
 /** All solid blocks used to construct the school are registered by this mod. */
 public final class ModBlocks {
     public static final Block SCHOOL_FLOOR = register("school_floor", p -> new Block(p), MapColor.STONE, 2.0F);
-    public static final Block CRACKED_FLOOR = register("cracked_floor", p -> new Block(p), MapColor.DEEPSLATE, 1.8F);
+    public static final Block CRACKED_FLOOR = register("cracked_floor", p -> new Block(p), MapColor.COLOR_GRAY, 1.8F);
     public static final Block SCHOOL_WALL = register("school_wall", p -> new Block(p), MapColor.COLOR_GRAY, 3.0F);
-    public static final Block SCHOOL_CEILING = register("school_ceiling", p -> new Block(p), MapColor.DEEPSLATE, 3.0F);
+    public static final Block SCHOOL_CEILING = register("school_ceiling", p -> new Block(p), MapColor.COLOR_GRAY, 3.0F);
     public static final Block CHARRED_WALL = register("charred_wall", p -> new Block(p), MapColor.COLOR_BLACK, 3.0F);
     public static final Block ASH_WEB = register("ash_web", p -> new Block(p), MapColor.COLOR_BLACK, 0.2F);
     public static final Block CLOUDY_WINDOW = register("cloudy_window", p -> new Block(p), MapColor.COLOR_GRAY, 0.3F);
