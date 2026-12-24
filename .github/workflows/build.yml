@@ -84,6 +84,14 @@ jobs:
               "sealed_gate": "minecraft:block/iron_bars",
               "last_bell": "minecraft:block/iron_block",
               "final_seat": "minecraft:block/spruce_planks",
+              "past_floor": "minecraft:block/smooth_stone",
+              "past_cracked_floor": "minecraft:block/stone_bricks",
+              "past_wall": "minecraft:block/calcite",
+              "past_window": "minecraft:block/light_blue_stained_glass",
+              "past_desk": "minecraft:block/oak_planks",
+              "past_desk_top": "minecraft:block/oak_trapdoor",
+              "past_shelf": "minecraft:block/bookshelf",
+              "past_bell_stand": "minecraft:block/gold_block",
           }
           for name, texture in block_textures.items():
               (root / "blockstates").mkdir(parents=True, exist_ok=True)
@@ -145,6 +153,14 @@ jobs:
               "block.lastclass.sealed_gate": "잠긴 별관 문",
               "block.lastclass.last_bell": "마지막 종",
               "block.lastclass.final_seat": "마지막 책상",
+              "block.lastclass.past_floor": "멀쩡한 복도 타일",
+              "block.lastclass.past_cracked_floor": "낡았지만 온전한 바닥 타일",
+              "block.lastclass.past_wall": "빛바랜 교실 회벽",
+              "block.lastclass.past_window": "맑은 교실 유리창",
+              "block.lastclass.past_desk": "사용감 있는 학생 책상",
+              "block.lastclass.past_desk_top": "학생 책상 상판",
+              "block.lastclass.past_shelf": "정돈된 도서 선반",
+              "block.lastclass.past_bell_stand": "빛나는 종 받침대",
               "entity.lastclass.hallway_chaser": "복도의 추격자"
           })
           lang_path.parent.mkdir(parents=True, exist_ok=True)
@@ -231,7 +247,7 @@ jobs:
           import json
           from pathlib import Path
           assets = Path("mod/src/main/resources/assets/lastclass")
-          required_blocks = ["school_floor","cracked_floor","school_wall","school_ceiling","charred_wall","cloudy_window","sealed_gate","last_bell","final_seat"]
+          required_blocks = ["school_floor","cracked_floor","school_wall","school_ceiling","charred_wall","cloudy_window","sealed_gate","last_bell","final_seat","past_floor","past_cracked_floor","past_wall","past_window","past_desk","past_desk_top","past_shelf","past_bell_stand"]
           for name in required_blocks:
               json.loads((assets / "blockstates" / f"{name}.json").read_text(encoding="utf-8"))
               json.loads((assets / "models" / "block" / f"{name}.json").read_text(encoding="utf-8"))
@@ -242,7 +258,7 @@ jobs:
           school = Path("mod/src/main/java/kr/lastclass/world/SchoolMapBuilder.java").read_text(encoding="utf-8")
           assert "Blocks.IRON_BARS" not in school and "ModBlocks.SEALED_GATE" in school
           assert "ModBlocks.LAST_BELL" in school
-          for name in ["class_desk","archive_shelf","sealed_gate","last_bell","final_seat"]:
+          for name in ["class_desk","archive_shelf","sealed_gate","last_bell","final_seat","past_desk","past_shelf","past_bell_stand"]:
               model = json.loads((assets / "models" / "block" / f"{name}.json").read_text(encoding="utf-8"))
               assert len(model.get("elements", [])) >= 2, f"{name} is not a multi-part model"
           assert (assets / "textures" / "entity" / "ash_chaser.png").exists()
