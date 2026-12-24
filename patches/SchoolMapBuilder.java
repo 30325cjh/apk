@@ -80,12 +80,12 @@ public final class SchoolMapBuilder {
 
             for (int y = 1; y <= 5; y++) {
                 for (int x = 0; x < WIDTH; x++) {
-                    set(level, origin, right, forward, x, base + y, 0, ModBlocks.SCHOOL_WALL.defaultBlockState());
-                    set(level, origin, right, forward, x, base + y, DEPTH - 1, ModBlocks.SCHOOL_WALL.defaultBlockState());
+                    set(level, origin, right, forward, x, base + y, 0, ModBlocks.CHARRED_WALL.defaultBlockState());
+                    set(level, origin, right, forward, x, base + y, DEPTH - 1, ModBlocks.CHARRED_WALL.defaultBlockState());
                 }
                 for (int z = 0; z < DEPTH; z++) {
-                    set(level, origin, right, forward, 0, base + y, z, ModBlocks.SCHOOL_WALL.defaultBlockState());
-                    set(level, origin, right, forward, WIDTH - 1, base + y, z, ModBlocks.SCHOOL_WALL.defaultBlockState());
+                    set(level, origin, right, forward, 0, base + y, z, ModBlocks.CHARRED_WALL.defaultBlockState());
+                    set(level, origin, right, forward, WIDTH - 1, base + y, z, ModBlocks.CHARRED_WALL.defaultBlockState());
                 }
             }
 
@@ -96,7 +96,7 @@ public final class SchoolMapBuilder {
                     for (int y = 1; y <= 4; y++) {
                         set(level, origin, right, forward, x, base + y, z,
                                 (floor == 3 && x == 37) ? ModBlocks.CHARRED_WALL.defaultBlockState()
-                                        : ModBlocks.SCHOOL_WALL.defaultBlockState());
+                                        : ModBlocks.CHARRED_WALL.defaultBlockState());
                     }
                 }
             }
@@ -107,7 +107,7 @@ public final class SchoolMapBuilder {
                         set(level, origin, right, forward, x, base + y, z,
                                 floor == 3 && z == 29
                                         ? ModBlocks.CHARRED_WALL.defaultBlockState()
-                                        : ModBlocks.SCHOOL_WALL.defaultBlockState());
+                                        : ModBlocks.CHARRED_WALL.defaultBlockState());
                     }
                 }
             }
@@ -195,6 +195,14 @@ public final class SchoolMapBuilder {
         player.addTag("404_start_x=" + entrance.getX());
         player.addTag("404_start_y=" + entrance.getY());
         player.addTag("404_start_z=" + entrance.getZ());
+        player.entityTags().removeIf(tag -> tag.startsWith("404_map_"));
+        player.addTag("404_map_origin_x=" + origin.getX());
+        player.addTag("404_map_origin_y=" + origin.getY());
+        player.addTag("404_map_origin_z=" + origin.getZ());
+        player.addTag("404_map_fx=" + forward.getStepX());
+        player.addTag("404_map_fz=" + forward.getStepZ());
+        player.addTag("404_map_rx=" + right.getStepX());
+        player.addTag("404_map_rz=" + right.getStepZ());
         player.teleportTo(entrance.getX() + 0.5D, entrance.getY(), entrance.getZ() + 0.5D);
         player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                 "§8[404호] §7성림고등학교 운동장에 도착했다. 정문은 뒤에서 닫혔다. 1층부터 4층까지 다섯 유품과 화재 기록을 찾아라."));
