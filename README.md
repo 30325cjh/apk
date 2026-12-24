@@ -1,21 +1,22 @@
 # 잔화: 마지막 종례 (Last Class)
 Minecraft Java Edition 26.4.1 / Fabric story-horror mod.
 
-A story-driven exploration mod about an abandoned school, distorted memories, and a forgotten fire. This repository replaces the former Android app project.
+A story-driven survival exploration mod about an abandoned school, distorted memories, and a forgotten fire.
 
-## Gameplay in this source build
-- Use the 낡은 출석부 to summon a ruined school set piece in the world.
-- Explore a classroom, corridor, staff room, archive and burned annex.
-- Encounter two custom entities: 빈자리 and 종례 선생님.
-- Collect the class photo, teacher's note, fire report and old keyring.
-- Recover the memories and return to the bell to trigger the ending.
-- Story progress is tracked per player.
+## Survival start
+Craft the 낡은 출석부 with:
+- 1 book
+- 1 paper
+- 1 ink sac
 
-## Build and install
-1. Open **Actions** and select **Build Last Class Fabric Mod**.
-2. Wait for a successful run.
-3. Download the **lastclass-fabric-26.4** artifact.
-4. Put the JAR in the Minecraft `mods` folder with Fabric Loader and Fabric API 0.170.0+26.4.1 or newer.
+Use the book in a clear outdoor area. It creates the school in front of you, so keep a generous open space and back up an important world before the first use.
+
+## Gameplay
+- Explore the abandoned classroom, corridor, staff room and burnt annex.
+- The three main memories are enough to advance the story; the keyring is used separately to open the iron-bar gate.
+- The school map gives a compact progress hint.
+- The empty-seat apparition freezes when directly watched. The homeroom watcher follows quietly and keeps its distance.
+- Ambient sounds and a darker, more oppressive school layout build tension without graphic content.
 
 ## Requirements
 - Minecraft Java Edition 26.4.1
@@ -23,6 +24,6 @@ A story-driven exploration mod about an abandoned school, distorted memories, an
 - Fabric API 0.170.0+26.4.1
 - Java 25 for development/building
 
-The GitHub Actions workflow reassembles and verifies the source archive, aligns the Fabric API metadata and compile dependency with 0.170.0, then builds and uploads the JAR.
+The GitHub Actions workflow reassembles and verifies the source archive, aligns the Fabric API metadata and compile dependency with 0.170.0, overlays the survival/horror adjustments, then builds and uploads the JAR.
 
 This is a first playable story scenario, not a polished multi-region campaign. Back up worlds before testing.

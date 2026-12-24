@@ -37,6 +37,17 @@ jobs:
           tar -xJf LastClass_Fabric_26.4_Source.tar.xz -C mod
           mkdir -p mod/src/client/java/kr/lastclass/client
           cp patches/LastClassClient.java mod/src/client/java/kr/lastclass/client/LastClassClient.java
+          mkdir -p mod/src/main/java/kr/lastclass/story
+          mkdir -p mod/src/main/java/kr/lastclass/world
+          mkdir -p mod/src/main/java/kr/lastclass/item
+          mkdir -p mod/src/main/java/kr/lastclass/entity
+          cp patches/StoryProgress.java mod/src/main/java/kr/lastclass/story/StoryProgress.java
+          cp patches/SchoolMapBuilder.java mod/src/main/java/kr/lastclass/world/SchoolMapBuilder.java
+          cp patches/SchoolMapItem.java mod/src/main/java/kr/lastclass/item/SchoolMapItem.java
+          cp patches/EmptySeatEntity.java mod/src/main/java/kr/lastclass/entity/EmptySeatEntity.java
+          cp patches/HomeroomWatcherEntity.java mod/src/main/java/kr/lastclass/entity/HomeroomWatcherEntity.java
+          mkdir -p mod/src/main/resources/data/lastclass/recipe
+          cp patches/old_attendance_book.json mod/src/main/resources/data/lastclass/recipe/old_attendance_book.json
 
       - name: Match Fabric API version to Dawn client
         shell: bash
@@ -66,6 +77,9 @@ jobs:
             echo "An outdated Fabric API requirement remains."
             exit 1
           fi
+
+      - name: Verify recipe JSON
+        run: python3 -m json.tool mod/src/main/resources/data/lastclass/recipe/old_attendance_book.json > /dev/null
 
       - name: Build mod
         run: gradle --no-daemon -p mod clean build
