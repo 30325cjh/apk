@@ -10,7 +10,7 @@ TEX = ROOT / "textures" / "block"
 MODELS = ROOT / "models" / "block"
 ITEMS = ROOT / "models" / "item"
 BLOCKSTATES = ROOT / "blockstates"
-for p in (TEX, MODELS, ITEMS, BLOCKSTATES):
+for p in (TEX, MODELS, ITEMS, BLOCKSTATES, ROOT / "items", ROOT / "textures" / "entity", ROOT / "lang"):
     p.mkdir(parents=True, exist_ok=True)
 
 def png(path, pixels):
@@ -178,7 +178,15 @@ lang.update({
  "block.lastclass.sealed_gate":"붉게 녹슨 방화문",
  "block.lastclass.last_bell":"청동 학교 종",
  "block.lastclass.final_seat":"검게 그을린 마지막 책상",
- "entity.lastclass.hallway_chaser":"재의 형체"
+ "entity.lastclass.hallway_chaser":"재의 형체",
+ "item.lastclass.class_photo":"젖은 손수건",
+ "item.lastclass.teacher_note":"녹아내린 명찰",
+ "item.lastclass.fire_report":"찌그러진 트로피",
+ "item.lastclass.student_diary":"불탄 일기장",
+ "item.lastclass.old_keyring":"잠긴 옥상 열쇠",
+ "item.lastclass.voice_cassette":"방송실 카세트",
+ "item.lastclass.reply_letter":"화재 조사 기록",
+ "item.lastclass.last_photo":"녹아내린 학생증"
 })
 lang_path.write_text(json.dumps(lang,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 print("Generated original pixel textures, custom geometry models and ash-chaser skin.")
