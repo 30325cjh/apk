@@ -70,10 +70,12 @@ jobs:
             MODEL="$(find mod/src -name 'SpecterModel.java' | head -n 1)"
             RENDERER="$(find mod/src -name 'SpecterRenderer.java' | head -n 1)"
             LAYERS="$(find mod/src -name 'SpecterModelLayers.java' | head -n 1)"
-            test -n "$MODEL" && test -n "$RENDERER" && test -n "$LAYERS"
+            STATE="$(find mod/src -name 'SpecterRenderState.java' | head -n 1)"
+            test -n "$MODEL" && test -n "$RENDERER" && test -n "$LAYERS" && test -n "$STATE"
             cp "$MODEL" patches/inspected/SpecterModel.java
             cp "$RENDERER" patches/inspected/SpecterRenderer.java
             cp "$LAYERS" patches/inspected/SpecterModelLayers.java
+            cp "$STATE" patches/inspected/SpecterRenderState.java
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add patches/inspected
