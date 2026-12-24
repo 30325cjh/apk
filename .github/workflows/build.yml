@@ -49,6 +49,19 @@ jobs:
           mkdir -p mod/src/main/resources/data/lastclass/recipe
           cp patches/old_attendance_book.json mod/src/main/resources/data/lastclass/recipe/old_attendance_book.json
 
+      - name: Inspect extracted registration and interaction APIs
+        shell: bash
+        run: |
+          echo "=== SOURCE FILES ==="
+          find mod/src/main/java -type f -name '*.java' | sort
+          echo "=== REGISTRATION / EVENT REFERENCES ==="
+          grep -R -nE 'class ModItems|class ModEntities|class LastClass|UseItemCallback|UseBlockCallback|AFTER_ENTITIES|END.*TICK|register\(' mod/src/main/java || true
+          echo "=== CORE REGISTRY CLASSES ==="
+          while IFS= read -r file; do
+            echo "--- $file ---"
+            sed -n '1,260p' "$file"
+          done < <(find mod/src/main/java -type f \\( -name 'ModItems.java' -o -name 'ModEntities.java' -o -name 'LastClass.java' -o -name '*Item.java' \\) | sort)
+
       - name: Match Fabric API version to Dawn client
         shell: bash
         run: |
