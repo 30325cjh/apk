@@ -94,10 +94,6 @@ public final class SchoolMapBuilder {
             }
         }
 
-        for (int x : new int[]{8, 20, 32}) {
-            set(level, origin, right, forward, x, 5, 12, Blocks.CHAIN.defaultBlockState());
-        }
-
         // Window strips.
         for (int x = 3; x < WIDTH - 3; x += 6) {
             for (int y = 3; y <= 5; y++) {
