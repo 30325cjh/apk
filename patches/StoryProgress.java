@@ -208,28 +208,27 @@ public final class StoryProgress {
     }
 
     private static BlockState pastState(BlockState state) {
-        if (state.is(ModBlocks.CHARRED_WALL)) return ModBlocks.SCHOOL_WALL.defaultBlockState();
-        if (state.is(ModBlocks.SCHOOL_FLOOR)) return Blocks.SMOOTH_STONE.defaultBlockState();
-        if (state.is(ModBlocks.CRACKED_FLOOR)) return Blocks.POLISHED_ANDESITE.defaultBlockState();
-        if (state.is(ModBlocks.ASH_WEB)) return Blocks.COBWEB.defaultBlockState();
-        if (state.is(ModBlocks.CLOUDY_WINDOW)) return Blocks.GLASS.defaultBlockState();
-        if (state.is(ModBlocks.CLASS_DESK)) return Blocks.OAK_STAIRS.defaultBlockState();
-        if (state.is(ModBlocks.DESK_TOP)) return Blocks.OAK_PRESSURE_PLATE.defaultBlockState();
-        if (state.is(ModBlocks.ARCHIVE_SHELF)) return Blocks.BOOKSHELF.defaultBlockState();
-        if (state.is(ModBlocks.BELL_STAND)) return Blocks.IRON_BLOCK.defaultBlockState();
+        if (state.is(ModBlocks.CHARRED_WALL) || state.is(ModBlocks.ASH_WEB))
+            return ModBlocks.PAST_WALL.defaultBlockState();
+        if (state.is(ModBlocks.SCHOOL_FLOOR)) return ModBlocks.PAST_FLOOR.defaultBlockState();
+        if (state.is(ModBlocks.CRACKED_FLOOR)) return ModBlocks.PAST_CRACKED_FLOOR.defaultBlockState();
+        if (state.is(ModBlocks.CLOUDY_WINDOW)) return ModBlocks.PAST_WINDOW.defaultBlockState();
+        if (state.is(ModBlocks.CLASS_DESK)) return ModBlocks.PAST_DESK.defaultBlockState();
+        if (state.is(ModBlocks.DESK_TOP)) return ModBlocks.PAST_DESK_TOP.defaultBlockState();
+        if (state.is(ModBlocks.ARCHIVE_SHELF)) return ModBlocks.PAST_SHELF.defaultBlockState();
+        if (state.is(ModBlocks.BELL_STAND)) return ModBlocks.PAST_BELL_STAND.defaultBlockState();
         return null;
     }
 
     private static BlockState presentState(BlockState state) {
-        if (state.is(ModBlocks.SCHOOL_WALL)) return ModBlocks.CHARRED_WALL.defaultBlockState();
-        if (state.is(Blocks.SMOOTH_STONE)) return ModBlocks.SCHOOL_FLOOR.defaultBlockState();
-        if (state.is(Blocks.POLISHED_ANDESITE)) return ModBlocks.CRACKED_FLOOR.defaultBlockState();
-        if (state.is(Blocks.COBWEB)) return ModBlocks.ASH_WEB.defaultBlockState();
-        if (state.is(Blocks.GLASS)) return ModBlocks.CLOUDY_WINDOW.defaultBlockState();
-        if (state.is(Blocks.OAK_STAIRS)) return ModBlocks.CLASS_DESK.defaultBlockState();
-        if (state.is(Blocks.OAK_PRESSURE_PLATE)) return ModBlocks.DESK_TOP.defaultBlockState();
-        if (state.is(Blocks.BOOKSHELF)) return ModBlocks.ARCHIVE_SHELF.defaultBlockState();
-        if (state.is(Blocks.IRON_BLOCK)) return ModBlocks.BELL_STAND.defaultBlockState();
+        if (state.is(ModBlocks.PAST_WALL)) return ModBlocks.CHARRED_WALL.defaultBlockState();
+        if (state.is(ModBlocks.PAST_FLOOR)) return ModBlocks.SCHOOL_FLOOR.defaultBlockState();
+        if (state.is(ModBlocks.PAST_CRACKED_FLOOR)) return ModBlocks.CRACKED_FLOOR.defaultBlockState();
+        if (state.is(ModBlocks.PAST_WINDOW)) return ModBlocks.CLOUDY_WINDOW.defaultBlockState();
+        if (state.is(ModBlocks.PAST_DESK)) return ModBlocks.CLASS_DESK.defaultBlockState();
+        if (state.is(ModBlocks.PAST_DESK_TOP)) return ModBlocks.DESK_TOP.defaultBlockState();
+        if (state.is(ModBlocks.PAST_SHELF)) return ModBlocks.ARCHIVE_SHELF.defaultBlockState();
+        if (state.is(ModBlocks.PAST_BELL_STAND)) return ModBlocks.BELL_STAND.defaultBlockState();
         return null;
     }
 
