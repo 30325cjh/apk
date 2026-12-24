@@ -24,6 +24,7 @@ public final class StoryProgress {
     public static final String FIRE = "404_relic_trophy";
     public static final String DIARY = "404_relic_diary";
     public static final String KEY = "404_relic_rooftop_key";
+    public static final String BELL = "404_unused_bell_fragment";
     public static final String BELL_RUNG = "404_bell_rung";
     public static final String TAPE = "404_recording_heard";
     public static final String LETTER = "404_letter_found";
