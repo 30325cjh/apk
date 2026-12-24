@@ -2,11 +2,11 @@ name: Build Last Class Fabric Mod
 
 on:
   push:
-    branches: [main, horror-overhaul-404, complete-memory-layer]
+    branches: [main, horror-overhaul-404, complete-memory-layer, ash-chaser-geometry]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -60,6 +60,26 @@ jobs:
           cp patches/old_attendance_book.json mod/src/main/resources/data/lastclass/recipe/old_attendance_book.json
           mkdir -p mod/src/main/resources/assets/lastclass/textures/item
           base64 --decode assets/class_photo_64.b64 > mod/src/main/resources/assets/lastclass/textures/item/class_photo.png
+
+      - name: Export client model source for dedicated chase model
+        shell: bash
+        run: |
+          mkdir -p patches/inspected
+          if [ ! -f patches/inspected/SpecterModel.java ]; then
+            find mod/src -name 'SpecterModel.java' -o -name 'SpecterRenderer.java' -o -name 'SpecterModelLayers.java' | sort
+            MODEL="$(find mod/src -name 'SpecterModel.java' | head -n 1)"
+            RENDERER="$(find mod/src -name 'SpecterRenderer.java' | head -n 1)"
+            LAYERS="$(find mod/src -name 'SpecterModelLayers.java' | head -n 1)"
+            test -n "$MODEL" && test -n "$RENDERER" && test -n "$LAYERS"
+            cp "$MODEL" patches/inspected/SpecterModel.java
+            cp "$RENDERER" patches/inspected/SpecterRenderer.java
+            cp "$LAYERS" patches/inspected/SpecterModelLayers.java
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add patches/inspected
+            git commit -m "Expose client model source for custom chase geometry"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
 
       - name: Generate mod block and item assets
         shell: bash
